@@ -1,0 +1,6 @@
+dist
+playwright-report
+test-results
+package-lock.json
+# Generated from the contract.
+src/api/generatedApi.ts

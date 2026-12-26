@@ -12,6 +12,7 @@ Versions are those current on 2026-12-26. The lockfile of each client holds the 
 | TypeScript | 6.0 | Strict mode. Version 7 waits until `typescript-eslint` supports it. |
 | Vite, `@vitejs/plugin-react` | 8.4, 6.4 | Development server and production bundle |
 | Ant Design, `@ant-design/icons` | 6.7, 6.3 | Components, forms, icons and the QR code of a Payment Link |
+| `@ant-design/cssinjs` | 2.1 | Puts the styles of Ant Design in a layer below the utilities of Tailwind. Keep it on the version Ant Design depends on. |
 | Tailwind CSS, `@tailwindcss/vite` | 4.3 | Spacing, grids and responsive layouts |
 | React Router | 8.5 | Navigation. It needs Node 22.22 or later. |
 | Redux Toolkit, React Redux | 2.17, 9.3 | API access and cache through RTK Query |
@@ -25,10 +26,13 @@ Versions are those current on 2026-12-26. The lockfile of each client holds the 
 | Node, npm | 24, 11 | Runtime and packages |
 | Vitest, jsdom | 5.1, 29 | Component tests. Later versions of jsdom need a newer Node than 24.13. |
 | React Testing Library, `user-event` | 16.3, 14.6 | Rendering screens and acting on them as an employee does |
+| `@testing-library/jest-dom` | 8.0 | Assertions on what a screen shows |
 | MSW | 3.0 | Stubbing the REST API in Vitest |
 | Playwright | 1.66 | Browser flows, with the REST API stubbed through `page.route` |
 | ESLint, `typescript-eslint`, `eslint-plugin-react-hooks` | 10, 8, 7 | Lint rules, including those that need types |
 | Prettier | 3.10 | Formatting |
+
+Day.js and `libphonenumber-js` are installed with the first screen that shows a date or a phone number.
 
 ### Rules of use
 

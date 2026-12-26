@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.log
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Drafts that are published as GitHub issues
+.scratch/
+
+# Claude Code local settings and worktrees
+.claude/settings.local.json
+.claude/worktrees/

@@ -6,11 +6,13 @@ The frontend monorepo owns the React and Flutter clients. The separate Pet Healt
 
 Use the OpenAPI document served at `GET /v3/api-docs` by the backend version the client targets. Application paths start with `/api/v1`. Verify the relevant endpoint, schema and error responses before binding a screen to the API.
 
-Commit a snapshot of the target backend's OpenAPI document at `contracts/openapi.json` in the frontend repository. Update it through a pull request and run type generation for both TypeScript and Dart in that change. Regular builds use the committed contract. Each client owns its presentation and localized error messages.
+Commit a snapshot of the target backend's OpenAPI document at `contracts/openapi.json` in the frontend repository. Update it through a pull request and generate the client code again in that change. Regular builds use the committed contract. Generation covers the staff web app now, and Dart from the start of work on the mobile app. Each client owns its presentation and localized error messages.
 
-Commit the generated types for both clients alongside contract updates. Pin the generator versions and have CI regenerate the types and fail if the output differs from the committed files.
+Commit the generated code alongside contract updates. Pin the generator versions and have CI generate the code again and fail if the output differs from the committed files.
 
-Use Redux Toolkit with RTK Query for staff web API access. Type endpoints with the generated TypeScript types and invalidate affected query data after a successful mutation. The initial web stack does not require Redux Saga.
+The document must mark which fields are required and which may be null, and give every operation a name that does not change when another endpoint is added. The document of 2026-12-25 does neither: every field of a response looks optional and none may be null, 61 of 135 operations have names such as `get_1`, and generated Dart code fails on a Customer without a name. Take the first snapshot after the backend corrects this.
+
+Use Redux Toolkit with RTK Query for staff web API access. Generate its types, endpoints and hooks with `@rtk-query/codegen-openapi`, and never edit the generated file. It invalidates the queries of the same controller after a mutation. Add the tags of other controllers a mutation affects with `enhanceEndpoints`. The initial web stack does not require Redux Saga.
 
 Use Dio for HTTP requests in the Customer mobile app and Riverpod to expose loading, data and error states to screens. Apply the client retry rules below to mobile requests.
 

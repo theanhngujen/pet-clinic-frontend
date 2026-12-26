@@ -1,4 +1,4 @@
-import { type ApiError, toApiError } from "../api/apiError";
+import { type ApiError, TIMEOUT_MS, toApiError } from "../api/apiError";
 import type {
   AccessTokenResponse,
   StaffMemberResponse,
@@ -13,7 +13,6 @@ import type {
 type Answer<T> = { data: T; error?: undefined } | { error: ApiError };
 
 const STAFF_AUTH = "/api/v1/auth/staff";
-const TIMEOUT_MS = 30_000;
 
 export function requestSignIn(
   credentials: StaffSignInRequest,

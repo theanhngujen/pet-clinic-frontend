@@ -1,4 +1,4 @@
-import { Button, Menu } from "antd";
+import { Alert, Button, Menu } from "antd";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, Outlet, useLocation } from "react-router";
 import type { StaffMemberResponse } from "../api/generatedApi";
@@ -6,7 +6,7 @@ import { LanguageButton } from "../i18n/LanguageButton";
 import { switchUser } from "../signIn/signInActions";
 import { useAppDispatch } from "../store";
 import { Brand } from "./Brand";
-import { featuresOf } from "./features";
+import { featureAt, featuresOf } from "./features";
 import { HomeWithoutFeatures } from "./HomeWithoutFeatures";
 import { Position } from "./Position";
 
@@ -16,15 +16,13 @@ export function Shell({ staffMember }: { staffMember: StaffMemberResponse }) {
   const dispatch = useAppDispatch();
   const { pathname } = useLocation();
   const features = featuresOf(staffMember.role);
-  const open = features.find(({ path }) => pathname === path || pathname.startsWith(`${path}/`));
+  const open = featureAt(pathname);
   const [first] = features;
+  const isHome = !first && pathname === "/";
 
-  // The first page of the role, also for an address that this role may not see or that does not exist.
-  if (first && !open) {
-    return <Navigate to={first.path} replace />;
-  }
-  if (!first && pathname !== "/") {
-    return <Navigate to="/" replace />;
+  // An address without a page opens the first page of the role.
+  if (!open && !isHome) {
+    return <Navigate to={first?.path ?? "/"} replace />;
   }
   return (
     <div className="grid min-h-screen grid-rows-[auto_1fr] md:grid-cols-[14rem_minmax(0,1fr)] md:grid-rows-none">
@@ -60,7 +58,17 @@ export function Shell({ staffMember }: { staffMember: StaffMemberResponse }) {
           <Button onClick={() => void dispatch(switchUser())}>{t("switchUser.action")}</Button>
         </header>
         <main className="p-6 md:p-8">
-          {open ? <Outlet /> : <HomeWithoutFeatures staffMember={staffMember} />}
+          {!open && <HomeWithoutFeatures staffMember={staffMember} />}
+          {open &&
+            (features.includes(open) ? (
+              <Outlet />
+            ) : (
+              <Alert
+                type="warning"
+                showIcon
+                title={t("shell.denied", { page: t(`${open.name}.title`) })}
+              />
+            ))}
         </main>
       </div>
     </div>

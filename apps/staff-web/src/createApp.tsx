@@ -1,5 +1,5 @@
-import type { createBrowserRouter, RouteObject } from "react-router";
-import { FEATURES } from "./shell/features";
+import { type createBrowserRouter, Navigate, type RouteObject } from "react-router";
+import { FEATURES, maySee } from "./shell/features";
 import { followSignIn, followSignOut, start } from "./signIn/signInActions";
 import { SignInGate } from "./signIn/SignInGate";
 import { type Announcement, createStore } from "./store";
@@ -10,7 +10,10 @@ const routes: RouteObject[] = [
   {
     element: <SignInGate />,
     children: [
-      ...FEATURES.map(({ path, page }) => ({ path, element: page })),
+      ...FEATURES.map(({ path, pages }) => ({
+        path,
+        children: [...pages, { path: "*", element: <Navigate to={path} replace /> }],
+      })),
       // The shell answers every other address with the first page of the person's role.
       { path: "*", element: null },
     ],
@@ -22,9 +25,15 @@ export function createApp(
   createRouter: (routes: RouteObject[]) => ReturnType<typeof createBrowserRouter>,
 ) {
   const router = createRouter(routes);
+  const openFirstPage = () => void router.navigate("/", { replace: true });
   const tabs = new BroadcastChannel(TABS_CHANNEL);
   const store = createStore({
-    openFirstPage: () => void router.navigate("/", { replace: true }),
+    openFirstPage,
+    openFirstPageUnlessAllowed: (role) => {
+      if (!maySee(role, router.state.location.pathname)) {
+        openFirstPage();
+      }
+    },
     announce: (announcement) => {
       tabs.postMessage(announcement);
     },

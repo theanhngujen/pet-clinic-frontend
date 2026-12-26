@@ -1,4 +1,4 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { createAction, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { ApiError } from "../api/apiError";
 import type { StaffMemberResponse } from "../api/generatedApi";
 
@@ -14,6 +14,9 @@ export type SignInState =
   | { status: "signing-out" }
   /** The browser still holds the refresh token, so a reload would sign the previous person in. */
   | { status: "sign-out-failed"; error: ApiError };
+
+/** The person who was working here is gone. Every slice drops what it holds of Customers, drafts included. */
+export const personLeft = createAction("signIn/personLeft");
 
 const signInSlice = createSlice({
   name: "signIn",

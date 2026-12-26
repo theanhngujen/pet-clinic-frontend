@@ -32,7 +32,7 @@ Versions are those current on 2026-12-26. The lockfile of each client holds the 
 | ESLint, `typescript-eslint`, `eslint-plugin-react-hooks` | 10, 8, 7 | Lint rules, including those that need types |
 | Prettier | 3.10 | Formatting |
 
-Day.js and `libphonenumber-js` are installed with the first screen that shows a date or a phone number.
+Day.js is installed with the first screen that shows a date.
 
 ### Rules of use
 

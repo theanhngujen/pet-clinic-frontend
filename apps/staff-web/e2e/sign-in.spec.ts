@@ -1,15 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
 import { answerAsApi } from "./fakeApi";
+import { signInAs } from "./signInAs";
 
 test.beforeEach(async ({ context }) => {
   await answerAsApi(context);
 });
-
-async function signInAs(page: Page, username: string): Promise<void> {
-  await page.getByLabel("Tên đăng nhập").fill(username);
-  await page.getByLabel("Mật khẩu").fill("mat-khau-thu");
-  await page.getByRole("button", { name: "Đăng nhập" }).click();
-}
 
 const signInForm = (page: Page) => page.getByRole("heading", { name: "Đăng nhập" });
 const person = (page: Page, username: string) =>

@@ -6,7 +6,7 @@ Pet Health is a frontend monorepo for two clients of the Pet Health System. The 
 
 | Application | State |
 | --- | --- |
-| [Staff web app](../apps/staff-web/README.md) | Sign-in and the application shell |
+| [Staff web app](../apps/staff-web/README.md) | Sign-in, the application shell and Customer lookup |
 | Customer mobile app | Not started |
 
 ## User interface

@@ -1,5 +1,9 @@
 import type { BrowserContext, Route } from "@playwright/test";
-import type { StaffMemberResponse } from "../src/api/generatedApi";
+import type {
+  CreateCustomerRequest,
+  CustomerResponse,
+  StaffMemberResponse,
+} from "../src/api/generatedApi";
 
 const clinic = { id: "c1", name: "Pet Health Quận 1" };
 
@@ -19,12 +23,25 @@ function staffMember(username: string): StaffMemberResponse {
   };
 }
 
+function customer(id: string, name: string, phoneNumber: string): CustomerResponse {
+  return {
+    id,
+    name,
+    phoneNumber,
+    email: null,
+    address: null,
+    hasCustomerAccount: false,
+    version: 0,
+  };
+}
+
 /**
  * Answers the requests to the API for every tab of this browser. An access token is the name of the person it was
- * issued to, and the browser holds one refresh token for all tabs.
+ * issued to, and the browser holds one refresh token for all tabs. Phone numbers are Vietnamese, without separators.
  */
 export async function answerAsApi(context: BrowserContext): Promise<void> {
   let signedInAs: string | undefined;
+  const customers = [customer("hoa", "Nguyễn Thị Hoa", "+84912345678")];
 
   const issueAccessToken = (route: Route, username: string) =>
     route.fulfill({ json: { accessToken: username, tokenType: "Bearer", expiresIn: 900 } });
@@ -34,7 +51,12 @@ export async function answerAsApi(context: BrowserContext): Promise<void> {
   await context.route("**/api/v1/**", async (route) => {
     const request = route.request();
     const sender = staff[request.headers().authorization?.replace("Bearer ", "") ?? ""];
-    switch (`${request.method()} ${new URL(request.url()).pathname}`) {
+    const { pathname, searchParams } = new URL(request.url());
+    const profile = customers.find(({ id }) => pathname === `/api/v1/customers/${id}`);
+    if (request.method() === "GET" && profile) {
+      return route.fulfill({ json: profile });
+    }
+    switch (`${request.method()} ${pathname}`) {
       case "POST /api/v1/auth/staff/sign-in": {
         const { username } = request.postDataJSON() as { username: string };
         signedInAs = username;
@@ -51,6 +73,16 @@ export async function answerAsApi(context: BrowserContext): Promise<void> {
         return sender ? route.fulfill({ json: sender }) : refuse(route, "unauthenticated");
       case `GET /api/v1/clinics/${clinic.id}`:
         return sender ? route.fulfill({ json: clinic }) : refuse(route, "unauthenticated");
+      case "GET /api/v1/customers": {
+        const e164 = searchParams.get("phoneNumber")?.replace(/^0/, "+84");
+        return route.fulfill({ json: customers.filter((one) => one.phoneNumber === e164) });
+      }
+      case "POST /api/v1/customers": {
+        const { name, phoneNumber } = request.postDataJSON() as CreateCustomerRequest;
+        const created = customer("new", name, phoneNumber.replace(/^0/, "+84"));
+        customers.push(created);
+        return route.fulfill({ status: 201, json: created });
+      }
       default:
         return route.abort();
     }

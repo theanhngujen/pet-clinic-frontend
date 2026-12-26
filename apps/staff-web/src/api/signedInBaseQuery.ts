@@ -7,7 +7,7 @@ import {
 import { refreshSignIn } from "../signIn/signInActions";
 import { isSamePerson, type SignInState } from "../signIn/signInSlice";
 import type { AppDispatch, RootState } from "../store";
-import { type ApiError, toApiError } from "./apiError";
+import { type ApiError, TIMEOUT_MS, toApiError } from "./apiError";
 
 type SignedInBaseQuery = BaseQueryFn<
   string | FetchArgs,
@@ -19,6 +19,7 @@ type SignedInBaseQuery = BaseQueryFn<
 
 const send = fetchBaseQuery({
   baseUrl: window.location.origin,
+  timeout: TIMEOUT_MS,
   prepareHeaders: (headers, { getState }) => {
     const signIn = signInOf(getState());
     if (signIn.status === "signed-in") {

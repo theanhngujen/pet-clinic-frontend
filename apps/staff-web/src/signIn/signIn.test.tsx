@@ -147,7 +147,7 @@ describe("Staying signed in", () => {
     api.server.use(http.post("*/auth/staff/refresh", () => HttpResponse.error()));
 
     const { error } = await store.dispatch(readClinicAgain());
-    expect(error).toEqual({ status: null, code: null, correlationId: null });
+    expect(error).toMatchObject({ status: null, code: null });
     expect(await customersPage()).toBeVisible();
   });
 

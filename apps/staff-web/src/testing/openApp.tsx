@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryRouter } from "react-router";
+import { createMemoryRouter, createPath } from "react-router";
 import { App } from "../App";
 import { createApp } from "../createApp";
 import { PASSWORD } from "./fakeApi";
@@ -15,7 +15,9 @@ export function openApp(address = "/") {
   return {
     user: userEvent.setup(),
     store: app.store,
-    address: () => app.router.state.location.pathname,
+    address: () => createPath(app.router.state.location),
+    goTo: (path: string) => act(() => app.router.navigate(path)),
+    goBack: () => act(() => app.router.navigate(-1)),
     closeTab: () => {
       unmount();
       app.close();

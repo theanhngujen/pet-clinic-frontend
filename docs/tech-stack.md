@@ -40,7 +40,7 @@ Versions are those current on 2026-12-26. The lockfile of each client holds the 
 
 | Not used | Reason |
 | --- | --- |
-| `openapi-typescript` | It generates types only, so 135 operations would need endpoints written by hand. It accepts TypeScript 5 only. |
+| `openapi-typescript` | It generates types only, so 127 operations would need endpoints written by hand. It accepts TypeScript 5 only. |
 | Biome | It would allow TypeScript 7 now, but the lint rules of `typescript-eslint` that need types are kept instead. |
 | React Hook Form, Zod | The Form of Ant Design covers validation and the errors of the API. |
 | `eslint-plugin-jsx-a11y` | It does not support ESLint 10 yet. Tests find elements by role and label instead. |

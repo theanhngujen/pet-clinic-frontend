@@ -10,7 +10,7 @@ Commit a snapshot of the target backend's OpenAPI document at `contracts/openapi
 
 Commit the generated code alongside contract updates. Pin the generator versions and have CI generate the code again and fail if the output differs from the committed files.
 
-The document must mark which fields are required and which may be null, and give every operation a name that does not change when another endpoint is added. The document of 2026-12-25 does neither: every field of a response looks optional and none may be null, 61 of 135 operations have names such as `get_1`, and generated Dart code fails on a Customer without a name. Take the first snapshot after the backend corrects this.
+The document must mark which fields are required and which may be null, and give every operation a name that does not change when another endpoint is added. The document of 2026-12-25 does neither: every field of a response looks optional and none may be null, 61 of 127 operations have names such as `get_1`, and generated Dart code fails on a Customer without a name. Take the first snapshot after the backend corrects this.
 
 Use Redux Toolkit with RTK Query for staff web API access. Generate its types, endpoints and hooks with `@rtk-query/codegen-openapi`, and never edit the generated file. It invalidates the queries of the same controller after a mutation. Add the tags of other controllers a mutation affects with `enhanceEndpoints`. The initial web stack does not require Redux Saga.
 

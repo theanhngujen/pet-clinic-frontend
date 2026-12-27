@@ -21,6 +21,19 @@ Open <http://localhost:5173>. The development server passes `/api` on to the bac
 | `npm run lint`, `npm run format` | Lint rules, formatting                                                                                                                              |
 | `npm test`                       | Component tests against a stubbed API                                                                                                               |
 | `npm run test:e2e`               | Browser flows on the production bundle. Run `npx playwright install chromium` once, or set `PLAYWRIGHT_CHANNEL=chrome` to use the installed Chrome. |
+| `npm run test:e2e:backend`       | Browser flows against a real backend, see below                                                                                                     |
+
+### Against a real backend
+
+`npm run test:e2e` answers the requests to the API itself. `npm run test:e2e:backend` sends them to a backend that you started on this computer, so it shows whether the app still works with that backend. It needs three settings:
+
+| Variable               | Value                                                                                                 |
+| ---------------------- | ----------------------------------------------------------------------------------------------------- |
+| `PHSMS_API_URL`        | The address of the API, such as `http://localhost:8080`. Only `localhost` or `127.0.0.1` is accepted. |
+| `PHSMS_ADMIN_USERNAME` | An Admin of that backend, such as the first one from its `.env`                                       |
+| `PHSMS_ADMIN_PASSWORD` | The password of that Admin                                                                            |
+
+As this Admin, the command creates its own Clinics and Customer Service Staff members through the API, with new names in each run. It leaves them in that database.
 
 ## Where things are
 

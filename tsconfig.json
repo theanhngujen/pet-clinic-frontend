@@ -17,5 +17,5 @@
     "paths": { "@/*": ["./src/*"] },
     "skipLibCheck": true
   },
-  "include": ["src", "e2e", "*.ts"]
+  "include": ["src", "e2e", "e2e-backend", "*.ts"]
 }

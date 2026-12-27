@@ -6,6 +6,10 @@ Pet Health is a frontend monorepo for two clients of the Pet Health System. The 
 
 See the [UI specifications](ui/README.md) for screen layouts, navigation, states and acceptance criteria.
 
+## Tech stack
+
+See the [tech stack](tech-stack.md) for the libraries of both clients, their versions and what each one is for.
+
 ## Architecture decisions
 
 | ADR | Frontend scope |

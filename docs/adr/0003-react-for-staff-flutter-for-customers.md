@@ -23,11 +23,13 @@ iOS waits because TestFlight needs a paid Apple Developer account and the SMS ch
 
 Use npm for the staff web app, commit `package-lock.json` and install dependencies with `npm ci` in CI. Use Vite for the development server and production bundle. Run `tsc --noEmit` before `vite build` so type errors fail the build.
 
-Use Ant Design for staff web components and configure their colors and sizing through its theme. Use Tailwind CSS for spacing, grids and responsive layouts.
+Use Ant Design for staff web components, forms included, and configure their colors and sizing through its theme. Use Tailwind CSS for spacing, grids and responsive layouts. The Customer mobile app uses Material 3.
+
+The [tech stack](../tech-stack.md) lists every library with its version, and those left out with the reason.
 
 ## UI testing
 
-Use Vitest and React Testing Library for web component tests. Cover recovery after an uncertain save, including draft retention and a lookup when the employee rechecks the number. Use Playwright for browser flows such as opening a Customer profile and returning to the previous lookup result with browser Back. Stub responses at the REST boundary in both, so that the real components and their outgoing requests stay under test.
+Use Vitest and React Testing Library for web component tests. Cover recovery after an uncertain save, including draft retention and a lookup when the employee rechecks the number. Use Playwright for browser flows such as opening a Customer profile and returning to the previous lookup result with browser Back. Stub responses at the REST boundary in both, with MSW in Vitest and `page.route` in Playwright, so that the real components and their outgoing requests stay under test.
 
 Use `flutter_test` for widget states such as verification in progress and an invalid code. Use `integration_test` for phone sign-in on Android, and on iOS once its release is prepared, including receipt of the backend tokens.
 

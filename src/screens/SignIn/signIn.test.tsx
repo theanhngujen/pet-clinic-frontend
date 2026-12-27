@@ -13,7 +13,7 @@ import {
   refuse,
   veterinarian,
 } from "@/testing/fakeApi";
-import { openApp, signInAs } from "@/testing/openApp";
+import { openApp, seeInHeader, signInAs } from "@/testing/openApp";
 
 const REFRESH = "POST /api/v1/auth/staff/refresh";
 const SWITCH_USER = { name: "Đổi người dùng" };
@@ -190,7 +190,7 @@ describe("Staying signed in", () => {
     );
     expect(error).toBeDefined();
     expect(senders).toEqual([undefined]);
-    expect(await screen.findByText("minh")).toBeVisible();
+    await seeInHeader("minh");
   });
 });
 

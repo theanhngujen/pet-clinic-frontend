@@ -1,12 +1,12 @@
-# Checks the staff web app, unless a change is only about documents or the prototype (ADR 0003).
+# Checks the staff web app, unless a change is only about documents (ADR 0003).
 name: staff-web
 
 on:
   pull_request:
-    paths-ignore: ["docs/**", "prototypes/**", "*.md"]
+    paths-ignore: ["docs/**", "*.md"]
   push:
     branches: [main]
-    paths-ignore: ["docs/**", "prototypes/**", "*.md"]
+    paths-ignore: ["docs/**", "*.md"]
 
 permissions:
   contents: read

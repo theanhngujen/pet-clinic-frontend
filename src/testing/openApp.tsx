@@ -1,6 +1,7 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, createPath } from "react-router";
+import { expect } from "vitest";
 import { App } from "@/App";
 import { createApp } from "@/createApp";
 import { PASSWORD } from "./fakeApi";
@@ -39,4 +40,14 @@ export async function signInAs(
   await user.type(await screen.findByLabelText("Tên đăng nhập"), username);
   await user.type(screen.getByLabelText("Mật khẩu"), password);
   await user.click(screen.getByRole("button", { name: "Đăng nhập" }));
+}
+
+/**
+ * Waits until the header names this person. When someone else takes over, the app opens their first page and renders the
+ * header again, so an element that `findByText` returned may be gone by the time it is checked.
+ */
+export async function seeInHeader(username: string): Promise<void> {
+  await waitFor(() => {
+    expect(screen.getByText(username)).toBeVisible();
+  });
 }

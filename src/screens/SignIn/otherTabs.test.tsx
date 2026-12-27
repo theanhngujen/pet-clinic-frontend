@@ -1,7 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { api, lan, minh } from "@/testing/fakeApi";
-import { openApp, signInAs } from "@/testing/openApp";
+import { openApp, seeInHeader, signInAs } from "@/testing/openApp";
 
 /** Another tab of the app in the same browser, which shares the refresh cookie. */
 let otherTab: BroadcastChannel;
@@ -25,7 +25,7 @@ describe("Other tabs", () => {
     api.signedInAs = minh;
     otherTab.postMessage("signed-in");
 
-    expect(await screen.findByText("minh")).toBeVisible();
+    await seeInHeader("minh");
     expect(screen.queryByText("lan")).not.toBeInTheDocument();
     expect(store.getState().signIn).toMatchObject({ staffMember: minh });
   });
@@ -36,7 +36,7 @@ describe("Other tabs", () => {
     api.signedInAs = lan;
     otherTab.postMessage("signed-in");
 
-    expect(await screen.findByText("lan")).toBeVisible();
+    await seeInHeader("lan");
   });
 
   it("opens the form when the person signed out on another tab", async () => {

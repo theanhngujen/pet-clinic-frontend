@@ -1,6 +1,6 @@
 # Folder Structure
 
-This repository holds one application, the staff web app, so its files are at the root. The design tokens are still in `styles.css` and `theme.ts`, and move to `global.css` in a pull request of their own.
+This repository holds one application, the staff web app, so its files are at the root.
 
 ```text
 src/

@@ -6,7 +6,7 @@ This repository holds the staff web app of the Pet Health System, written in Rea
 
 | Application | State |
 | --- | --- |
-| [Staff web app](../apps/staff-web/README.md) | Sign-in, the application shell and Customer lookup |
+| [Staff web app](../README.md) | Sign-in, the application shell and Customer lookup |
 | Customer mobile app | Not started. Its repository will be `pet-clinic-mobile`. |
 
 ## User interface

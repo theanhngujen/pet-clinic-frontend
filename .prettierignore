@@ -4,7 +4,6 @@ test-results
 package-lock.json
 contracts
 docs
-prototypes
 GLOSSARY.md
 # Generated from the contract.
 src/api/generatedApi.ts

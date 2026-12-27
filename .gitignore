@@ -13,3 +13,7 @@ dist/
 # Claude Code local settings and worktrees
 .claude/settings.local.json
 .claude/worktrees/
+
+# Reports of the browser tests
+playwright-report/
+test-results/

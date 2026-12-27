@@ -10,6 +10,7 @@ import {
 } from "./signInRequests";
 import {
   isSamePerson,
+  personLeft,
   type SignInState,
   signedIn,
   signedOut,
@@ -29,12 +30,16 @@ export function start(): AppThunk<Promise<void>> {
 
 /** Signs the person in, or returns why the API refused. The credentials are not kept. */
 export function signIn(credentials: StaffSignInRequest): AppThunk<Promise<ApiError | undefined>> {
-  return async (dispatch, _, { announce }) => {
+  return async (dispatch, _, { announce, openFirstPageUnlessAllowed }) => {
     const answer = await requestSignIn(credentials);
     if (answer.error) {
       return answer.error;
     }
-    dispatch(changeTo(await signInWith(answer.data.accessToken)));
+    const next = await signInWith(answer.data.accessToken);
+    if (next.status === "signed-in") {
+      openFirstPageUnlessAllowed(next.staffMember.role);
+    }
+    dispatch(changeTo(next));
     announce("signed-in");
     return undefined;
   };
@@ -141,6 +146,7 @@ function changeTo(next: SignInState): AppThunk {
 function leave(action: UnknownAction): AppThunk {
   return (dispatch) => {
     dispatch(action);
+    dispatch(personLeft());
     dispatch(generatedApi.util.resetApiState());
   };
 }

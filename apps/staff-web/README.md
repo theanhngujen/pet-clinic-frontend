@@ -1,6 +1,6 @@
 # Staff web app
 
-The React app for Admins, Veterinarians and Customer Service Staff. It has [sign-in and the application shell](../../docs/ui/staff-sign-in.md). [Customer lookup](../../docs/ui/customer-lookup.md) comes next. The [tech stack](../../docs/tech-stack.md) lists its libraries.
+The React app for Admins, Veterinarians and Customer Service Staff. It has [sign-in and the application shell](../../docs/ui/staff-sign-in.md) and [Customer lookup](../../docs/ui/customer-lookup.md). The [tech stack](../../docs/tech-stack.md) lists its libraries.
 
 ## Run locally
 
@@ -29,13 +29,13 @@ src/
 ├── api/         # the generated API client, and the refresh of an expired access token
 ├── signIn/      # whose Sign-In this tab uses, and the sign-in form
 ├── shell/       # menu, header and the first page of each role
-├── customers/   # Customer lookup
+├── customers/   # Customer lookup, creation and profile
 ├── i18n/        # Vietnamese and English
 └── testing/     # the stubbed API for component tests
 e2e/             # browser flows
 ```
 
-To add a feature to the menu, add it to `FEATURES` in `src/shell/features.tsx` with the roles that may see it.
+To add a feature to the menu, add it to `FEATURES` in `src/shell/features.tsx` with its pages and the roles that may see them. State that a feature keeps between its pages belongs in a slice of the store that empties itself on `personLeft`, so that the next person at the computer does not see it.
 
 ## Update the contract
 

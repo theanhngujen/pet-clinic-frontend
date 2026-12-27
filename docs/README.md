@@ -1,13 +1,13 @@
 # Pet Health Frontend Documentation
 
-Pet Health is a frontend monorepo for two clients of the Pet Health System. The staff web app uses React and the Customer mobile app uses Flutter. Both integrate with the REST API maintained in the [backend repository](https://github.com/theanhngujen/pet-clinic-backend).
+This repository holds the staff web app of the Pet Health System, written in React. The Customer mobile app will use Flutter and get a repository of its own. Both integrate with the REST API maintained in the [backend repository](https://github.com/theanhngujen/pet-clinic-backend).
 
 ## Applications
 
 | Application | State |
 | --- | --- |
 | [Staff web app](../apps/staff-web/README.md) | Sign-in, the application shell and Customer lookup |
-| Customer mobile app | Not started |
+| Customer mobile app | Not started. Its repository will be `pet-clinic-mobile`. |
 
 ## User interface
 
@@ -16,6 +16,10 @@ See the [UI specifications](ui/README.md) for screen layouts, navigation, states
 ## Tech stack
 
 See the [tech stack](tech-stack.md) for the libraries of both clients, their versions and what each one is for.
+
+## Folder structure
+
+See the [folder structure](folder-structure.md) for where each kind of file goes.
 
 ## Architecture decisions
 
@@ -34,4 +38,4 @@ See the [tech stack](tech-stack.md) for the libraries of both clients, their ver
 - For screen flows, API integration and feature decisions, read the relevant ADRs using the [domain guide](agents/domain.md).
 - For GitHub Issues and Wayfinding, see the [issue tracker guide](agents/issue-tracker.md) and [triage labels](agents/triage-labels.md).
 
-This checkout contains documentation and a Customer lookup prototype. The planned production apps live under `apps/` and share the API contract in `contracts/openapi.json`.
+The API contract is in `contracts/openapi.json`. Documents about the mobile app stay here until its repository exists.

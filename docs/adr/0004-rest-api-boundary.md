@@ -1,12 +1,12 @@
 # Clients integrate through the Pet Health REST API
 
-The frontend monorepo owns the React and Flutter clients. The separate Pet Health System backend owns authentication, permissions, persistence, business rules and provider callbacks. Both clients use the same versioned REST API.
+The React and Flutter clients each have [their own repository](0003-react-for-staff-flutter-for-customers.md). The separate Pet Health System backend owns authentication, permissions, persistence, business rules and provider callbacks. Both clients use the same versioned REST API.
 
 ## Contract
 
 Use the OpenAPI document served at `GET /v3/api-docs` by the backend version the client targets. Application paths start with `/api/v1`. Verify the relevant endpoint, schema and error responses before binding a screen to the API.
 
-Commit a snapshot of the target backend's OpenAPI document at `contracts/openapi.json` in the frontend repository. Update it through a pull request and generate the client code again in that change. Regular builds use the committed contract. Generation covers the staff web app now, and Dart from the start of work on the mobile app. Each client owns its presentation and localized error messages.
+Commit a snapshot of the target backend's OpenAPI document at `contracts/openapi.json` in the repository of each client. Update it through a pull request and generate the client code again in that change. Regular builds use the committed contract. The mobile app generates its Dart client from its own snapshot. Each client owns its presentation and localized error messages.
 
 Commit the generated code alongside contract updates. Pin the generator versions and have CI generate the code again and fail if the output differs from the committed files.
 

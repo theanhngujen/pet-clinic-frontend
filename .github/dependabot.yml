@@ -1,0 +1,19 @@
+# Security fixes come at once, everything below once a month (docs/tech-stack.md).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Updated by hand.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # It has to stay on the version that Ant Design depends on.
+      - dependency-name: "@ant-design/cssinjs"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+    commit-message:
+      prefix: chore

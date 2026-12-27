@@ -9,13 +9,7 @@ const otherScreen = {
 };
 
 export default defineConfig(
-  globalIgnores([
-    "dist",
-    "playwright-report",
-    "test-results",
-    "prototypes",
-    "src/api/generatedApi.ts",
-  ]),
+  globalIgnores(["dist", "playwright-report", "test-results", "src/api/generatedApi.ts"]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [tseslint.configs.strictTypeChecked, reactHooks.configs.flat.recommended],

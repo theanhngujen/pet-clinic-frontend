@@ -30,6 +30,7 @@ Versions are those current on 2026-12-26. The lockfile of each client holds the 
 | MSW | 3.0 | Stubbing the REST API in Vitest |
 | Playwright | 1.66 | Browser flows, with the REST API stubbed through `page.route` |
 | ESLint, `typescript-eslint`, `eslint-plugin-react-hooks` | 10, 8, 7 | Lint rules, including those that need types |
+| `jiti` | 2.7 | Lets ESLint read its configuration in TypeScript |
 | Prettier | 3.10 | Formatting |
 
 Day.js is installed with the first screen that shows a date.

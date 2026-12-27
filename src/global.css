@@ -2,13 +2,25 @@
 @layer theme, base, antd, components, utilities;
 @import "tailwindcss" source(".");
 
-@theme {
+/* The design tokens. Tailwind makes utilities of them, such as `text-muted`, and theme.ts hands them to Ant Design. */
+@theme static {
   --font-sans: "Aptos", "Segoe UI", system-ui, sans-serif;
+
+  --color-primary: #176453;
   --color-ink: #182d30;
   --color-muted: #4d6564;
   --color-canvas: #f2f5f3;
   --color-line: #d8e1dd;
+
   --color-rail: #173537;
+  --color-rail-text: #cfdfdb;
+  --color-rail-hover: #214648;
+  --color-rail-selected: #2b5557;
+
+  /* Buttons and fields */
+  --text-control: 15px;
+  --height-control: 40px;
+  --radius-control: 8px;
 }
 
 @layer base {

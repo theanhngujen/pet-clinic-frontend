@@ -4,7 +4,6 @@ import { createBrowserRouter } from "react-router";
 import { startI18n } from "@/i18n/i18n";
 import { App } from "./App";
 import { createApp } from "./createApp";
-import "./styles.css";
 
 const root = document.getElementById("root");
 if (!root) {

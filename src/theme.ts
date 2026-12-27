@@ -1,26 +1,40 @@
 import type { ThemeConfig } from "antd";
+import "./global.css";
 
-const FONTS = '"Aptos", "Segoe UI", system-ui, sans-serif';
+const tokens = getComputedStyle(document.documentElement);
 
-/** The colors and sizes of Ant Design. styles.css has those of the layout around its components. */
+/** The value of a design token. Ant Design computes other colors from it, so a `var()` would not do. */
+function token(name: `--${string}`): string {
+  const value = tokens.getPropertyValue(name).trim();
+  if (!value) {
+    throw new Error(`global.css does not define ${name}`);
+  }
+  return value;
+}
+
+function pixels(name: `--${string}`): number {
+  return Number.parseFloat(token(name));
+}
+
+/** Gives Ant Design the design tokens of global.css. */
 export const theme: ThemeConfig = {
   token: {
-    colorPrimary: "#176453",
-    colorInfo: "#176453",
-    colorLink: "#176453",
-    colorTextBase: "#182d30",
-    colorBgLayout: "#f2f5f3",
-    borderRadius: 8,
-    controlHeight: 40,
-    fontFamily: FONTS,
-    fontSize: 15,
+    colorPrimary: token("--color-primary"),
+    colorInfo: token("--color-primary"),
+    colorLink: token("--color-primary"),
+    colorTextBase: token("--color-ink"),
+    colorBgLayout: token("--color-canvas"),
+    borderRadius: pixels("--radius-control"),
+    controlHeight: pixels("--height-control"),
+    fontFamily: token("--font-sans"),
+    fontSize: pixels("--text-control"),
   },
   components: {
     Menu: {
       darkItemBg: "transparent",
-      darkItemColor: "#cfdfdb",
-      darkItemHoverBg: "#214648",
-      darkItemSelectedBg: "#2b5557",
+      darkItemColor: token("--color-rail-text"),
+      darkItemHoverBg: token("--color-rail-hover"),
+      darkItemSelectedBg: token("--color-rail-selected"),
       darkItemSelectedColor: "#ffffff",
     },
   },

@@ -33,7 +33,7 @@ Open <http://localhost:5173>. The development server passes `/api` on to the bac
 | `PHSMS_ADMIN_USERNAME` | An Admin of that backend, such as the first one from its `.env`                                       |
 | `PHSMS_ADMIN_PASSWORD` | The password of that Admin                                                                            |
 
-As this Admin, the command creates its own Clinics and Customer Service Staff members through the API, with new names in each run. It leaves them in that database.
+As this Admin, the command creates its own Clinics and staff through the API, with new names in each run. As Customer Service Staff it creates Customers, with random phone numbers. It leaves all of them in that database.
 
 ## Where things are
 

@@ -2,6 +2,13 @@
 
 Pet Health is a frontend monorepo for two clients of the Pet Health System. The staff web app uses React and the Customer mobile app uses Flutter. Both integrate with the REST API maintained in the [backend repository](https://github.com/theanhngujen/pet-clinic-backend).
 
+## Applications
+
+| Application | State |
+| --- | --- |
+| [Staff web app](../apps/staff-web/README.md) | Sign-in and the application shell |
+| Customer mobile app | Not started |
+
 ## User interface
 
 See the [UI specifications](ui/README.md) for screen layouts, navigation, states and acceptance criteria.

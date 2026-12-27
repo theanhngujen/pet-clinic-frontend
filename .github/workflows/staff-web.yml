@@ -1,0 +1,37 @@
+# Checks the staff web app when it or the contract changes (ADR 0003).
+name: staff-web
+
+on:
+  pull_request:
+    paths: ["apps/staff-web/**", "contracts/**", ".github/workflows/staff-web.yml"]
+  push:
+    branches: [main]
+    paths: ["apps/staff-web/**", "contracts/**", ".github/workflows/staff-web.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: apps/staff-web
+
+jobs:
+  check:
+    name: Staff web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/staff-web/package-lock.json
+      - run: npm ci
+      - name: The generated API client matches the contract
+        run: npm run generate && git diff --exit-code
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

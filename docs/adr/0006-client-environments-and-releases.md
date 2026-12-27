@@ -6,9 +6,13 @@ Use Flutter flavors with distinct Android application IDs and iOS bundle identif
 
 Release the staff web and Customer mobile apps independently so a web fix can reach staff while a mobile release awaits review. The backend must preserve compatibility with mobile versions still in use. Each client release can be traced to the OpenAPI snapshot it was tested against.
 
+## When paid services start
+
+Build both clients to the standard of a product in daily use. Pay for the virtual machine, the domain, real SMS and the Apple Developer account only once a clinic has agreed to use the system. Until then there is no staging, and the choice of hosting, reverse proxy and error tracking stays open.
+
 ## Staff web deployment
 
-In staging and production, a reverse proxy on the backend's virtual machine serves the web build and forwards `/api` to the backend, so both share one origin. Serve `index.html` for React Router routes so signed-in staff can open or reload a Customer profile URL directly. The proxy configuration lives in the backend repository beside its `docker-compose.yml`, and this repository delivers the web build. The virtual machine and a domain are needed only for staging, which follows once Customer lookup works locally.
+In staging and production, a reverse proxy on the backend's virtual machine serves the web build and forwards `/api` to the backend, so both share one origin. Serve `index.html` for React Router routes so signed-in staff can open or reload a Customer profile URL directly. The proxy configuration lives in the backend repository beside its `docker-compose.yml`, and this repository delivers the web build. The virtual machine and the domain are needed only for staging.
 
 One origin is needed because the backend keeps the staff refresh token in a `SameSite=Strict` cookie and has no CORS configuration. The object storage is a separate origin: its bucket needs a CORS rule that allows `GET` and `PUT` with the `Content-Type` header from the staff web origin, for photos.
 

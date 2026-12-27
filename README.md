@@ -33,6 +33,6 @@ To add a feature to the menu, add it to `FEATURES` in `src/route/features.tsx` w
 With the target backend running, save its OpenAPI document and generate the client again. Commit both, and copy `GLOSSARY.md` from the backend in the same change.
 
 ```sh
-curl -s http://localhost:8080/v3/api-docs | npx prettier --parser json > contracts/openapi.json
+curl -s http://localhost:8080/v3/api-docs | npx prettier --parser json-stringify > contracts/openapi.json
 npm run generate
 ```

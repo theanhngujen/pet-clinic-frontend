@@ -1,4 +1,4 @@
-import { CalendarOutlined, TeamOutlined } from "@ant-design/icons";
+import { CalendarOutlined, MedicineBoxOutlined, TeamOutlined } from "@ant-design/icons";
 import type { ComponentType, ReactNode } from "react";
 import type { RouteObject } from "react-router";
 import type { StaffMemberResponse } from "@/api/generatedTypes";
@@ -9,7 +9,7 @@ type Role = StaffMemberResponse["role"];
 interface Feature {
   path: string;
   /** Names the feature in the menu, the header and the translations. */
-  name: "customers" | "appointments";
+  name: "customers" | "appointments" | "visits";
   icon: ReactNode;
   roles: readonly Role[];
   /** The pages below the path. The one without an address of its own opens from the menu. */
@@ -55,6 +55,10 @@ export const FEATURES: readonly Feature[] = [
               async () => (await import("@/screens/PetProfile/PetProfilePage")).PetProfilePage,
             ),
           },
+          {
+            path: ":petId/visits/:visitId",
+            lazy: lazily(async () => (await import("@/screens/Visit/VisitPage")).VisitPage),
+          },
         ],
       },
     ],
@@ -70,6 +74,18 @@ export const FEATURES: readonly Feature[] = [
         lazy: lazily(
           async () => (await import("@/screens/Appointments/AppointmentsPage")).AppointmentsPage,
         ),
+      },
+    ],
+  },
+  {
+    path: "/visits",
+    name: "visits",
+    icon: <MedicineBoxOutlined />,
+    roles: ["CUSTOMER_SERVICE_STAFF"],
+    pages: [
+      {
+        index: true,
+        lazy: lazily(async () => (await import("@/screens/Visits/VisitsPage")).VisitsPage),
       },
     ],
   },

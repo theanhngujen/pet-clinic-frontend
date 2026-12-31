@@ -51,5 +51,6 @@ test("an Appointment is booked, cancelled, booked again and checked in", async (
   await dialog(page).getByLabel("Bác sĩ").fill(veterinarian.username);
   await page.getByTitle(veterinarian.username).click();
   await dialog(page).getByRole("button", { name: "Tiếp nhận" }).click();
+  await expect(page.getByRole("heading", { name: "Lượt khám", level: 1 })).toBeVisible();
   await expect(page.getByText("Đang khám")).toBeVisible();
 });

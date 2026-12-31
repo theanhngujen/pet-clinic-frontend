@@ -8,6 +8,7 @@ import { Loaded } from "@/components/Loaded";
 import { Panel } from "@/components/Panel";
 import { NEW_PET, PetFields, type PetValues, toPetRequest } from "@/components/PetFields";
 import { PetTable } from "@/components/PetTable";
+import { StartVisitButton } from "@/components/StartVisitButton";
 import { useLoad } from "@/hooks/useLoad";
 import { useIsAtFrontDesk } from "@/hooks/useStaffMember";
 import { loadPetsOfCustomer } from "@/store/customerProfileSlice";
@@ -49,6 +50,7 @@ export function PetsOfCustomer({ customerId }: { customerId: string }) {
               {...(isAtFrontDesk && {
                 actionsOf: (pet) => (
                   <div className="flex justify-end gap-2">
+                    <StartVisitButton pet={pet} namesPet onOutdated={reload} />
                     <BookingButton pet={pet} namesPet onOutdated={reload} />
                   </div>
                 ),

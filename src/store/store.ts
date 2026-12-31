@@ -15,6 +15,7 @@ import { customerProfileReducer } from "./customerProfileSlice";
 import { petLookupReducer } from "./petLookupSlice";
 import { petProfileReducer } from "./petProfileSlice";
 import { personLeft, signInReducer } from "./signInSlice";
+import { visitsReducer } from "./visitsSlice";
 
 /** What a tab tells the other tabs of the app about the Sign-In they share. */
 export type Announcement = "signed-in" | "signed-out";
@@ -39,6 +40,7 @@ const sliceReducer = combineReducers({
   customerProfile: customerProfileReducer,
   petLookup: petLookupReducer,
   petProfile: petProfileReducer,
+  visits: visitsReducer,
 });
 
 export type RootState = ReturnType<typeof sliceReducer>;

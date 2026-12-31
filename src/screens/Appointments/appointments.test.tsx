@@ -44,7 +44,7 @@ describe("The Appointments of a day", () => {
     expect(first).toHaveTextContent("08:00MiuNguyễn Thị HoaKhám bệnhĐã hủyLý do: Khách bận");
     expect(second).toHaveTextContent("09:00MochiNguyễn Thị HoaKhám bệnhBỏ ănĐã đặt");
     // The time stands once for its Time Slot.
-    expect(third).toHaveTextContent(/^MiuNguyễn Thị HoaGroomingKhông đến$/);
+    expect(third).toHaveTextContent(/^MiuNguyễn Thị HoaGroomingKhông đếnBắt đầu lượt khám$/);
     expect(screen.getAllByRole("button", { name: /^(Tiếp nhận|Hủy lịch) / })).toHaveLength(2);
   });
 
@@ -142,9 +142,24 @@ describe("Cancelling an Appointment", () => {
   });
 });
 
+describe("A No-Show", () => {
+  it("can still become a Visit without an Appointment", async () => {
+    const { user, address } = openApp(`/appointments?date=${DAY}`);
+    await user.click(await screen.findByRole("button", { name: "Bắt đầu lượt khám cho Miu" }));
+    await user.click(inDialog().getByRole("combobox", { name: "Bác sĩ" }));
+    await user.click(await screen.findByTitle("bacsi"));
+    await user.click(inDialog().getByRole("button", { name: "Bắt đầu" }));
+
+    await waitFor(() => {
+      expect(address()).toBe(`/pets/${miu.id}/visits/id-of-new`);
+    });
+    expect(api.db.appointments[1]?.state).toBe("NO_SHOW");
+  });
+});
+
 describe("Checking in an Appointment", () => {
-  it("asks for a Veterinarian and starts the Visit", async () => {
-    const { user } = openApp(`/appointments?date=${DAY}`);
+  it("asks for a Veterinarian and opens the Visit it starts", async () => {
+    const { user, address } = openApp(`/appointments?date=${DAY}`);
     await user.click(await screen.findByRole("button", CHECK_IN));
     await user.click(inDialog().getByRole("button", { name: "Tiếp nhận" }));
     expect(await inDialog().findByText("Chọn bác sĩ.")).toBeInTheDocument();
@@ -152,7 +167,8 @@ describe("Checking in an Appointment", () => {
     await user.click(await screen.findByTitle("bacsi"));
     await user.click(inDialog().getByRole("button", { name: "Tiếp nhận" }));
 
-    expect(await screen.findByText("Đang khám")).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Lượt khám" })).toBeVisible();
+    expect(address()).toBe(`/pets/${mochi.id}/visits/id-of-new`);
     expect(api.db.appointments[0]?.state).toBe("CHECKED_IN");
     expect(api.db.visits.at(-1)).toMatchObject({
       appointmentId: "a1",

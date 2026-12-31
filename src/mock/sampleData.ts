@@ -6,6 +6,8 @@ import type {
   EarlierMicrochipNumberResponse,
   PetResponse,
   ServiceCategoryResponse,
+  ServicePerformedResponse,
+  ServiceResponse,
   StaffMemberResponse,
   VaccinationResponse,
   VisitResponse,
@@ -157,6 +159,71 @@ function serviceCategory(id: string, name: string): ServiceCategoryResponse {
   return { id, name, bookedByStaffOnly: false, active: true, version: 0 };
 }
 
+export const consultation = service("id-of-consultation", "Khám tổng quát", { price: 150_000 });
+export const bath = service("id-of-bath", "Tắm sấy", {
+  serviceCategoryId: grooming.id,
+  weightTiers: [
+    { minWeightKg: 0, maxWeightKg: 5, price: 200_000 },
+    { minWeightKg: 5, maxWeightKg: null, price: 300_000 },
+  ],
+});
+export const teethCleaning = service("id-of-teeth-cleaning", "Cạo vôi răng", {
+  price: 800_000,
+  requiresAnesthesia: true,
+});
+export const services = [consultation, bath, teethCleaning];
+
+function service(
+  id: string,
+  name: string,
+  details: Partial<ServiceResponse> = {},
+): ServiceResponse {
+  return {
+    id,
+    serviceCategoryId: examination.id,
+    name,
+    price: null,
+    weightTiers: [],
+    requiresAnesthesia: false,
+    active: true,
+    version: 0,
+    ...details,
+  };
+}
+
+/** What a Service costs for a Pet of this weight. */
+export function priceOf({ price, weightTiers }: ServiceResponse, weightKg: number | null): number {
+  const tier = weightTiers.find(
+    ({ minWeightKg, maxWeightKg }) =>
+      weightKg !== null &&
+      weightKg >= minWeightKg &&
+      (maxWeightKg === null || weightKg < maxWeightKg),
+  );
+  return price ?? tier?.price ?? 0;
+}
+
+export function servicePerformed(
+  id: string,
+  { id: serviceId, name: serviceName }: ServiceResponse,
+  visitId: string,
+  price: number,
+  details: Partial<ServicePerformedResponse> = {},
+): ServicePerformedResponse {
+  return {
+    id,
+    visitId,
+    serviceId,
+    serviceName,
+    listPrice: price,
+    price,
+    priceOverrideReason: null,
+    addedByHand: true,
+    addedAt: new Date().toISOString(),
+    version: 0,
+    ...details,
+  };
+}
+
 /** @param startsAt a local time such as `2026-12-31T08:30` */
 export function appointment(
   id: string,
@@ -192,6 +259,7 @@ export interface FakeDb {
   /** By the id of the Pet, latest first. */
   earlierMicrochipNumbers: Record<string, EarlierMicrochipNumberResponse[]>;
   visits: VisitResponse[];
+  servicesPerformed: ServicePerformedResponse[];
   appointments: ClinicAppointmentResponse[];
 }
 
@@ -202,6 +270,9 @@ export function sampleDb(): FakeDb {
     vaccinations: { [mochi.id]: [rabies] },
     earlierMicrochipNumbers: {},
     visits: [pastVisit],
+    servicesPerformed: [
+      servicePerformed("id-of-past-consultation", consultation, pastVisit.id, 150_000),
+    ],
     appointments: [
       appointment("id-of-no-show", miu, `${today()}T08:00`, { state: "NO_SHOW" }),
       appointment("id-of-booked", mochi, `${today()}T09:30`, { note: "Bỏ ăn hai ngày" }),

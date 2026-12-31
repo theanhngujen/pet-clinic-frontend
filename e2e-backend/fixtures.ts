@@ -4,9 +4,11 @@ import type {
   ClinicResponse,
   CreateClinicRequest,
   CreateCustomerRequest,
+  CreateServiceRequest,
   CreateStaffMemberRequest,
   OpeningHoursDay,
   ServiceCategoryResponse,
+  ServiceResponse,
   SlotCapacitiesResponse,
   StaffMemberResponse,
   StaffSignInRequest,
@@ -26,6 +28,8 @@ interface Prepared {
   veterinarian: StaffSignInRequest;
   /** Can be booked at the Clinic every day of the week. */
   serviceCategory: ServiceCategoryResponse;
+  /** Services of that category: at one price, by Weight Tier, and one that needs anesthesia. */
+  services: { fixed: ServiceResponse; byWeight: ServiceResponse; anesthetized: ServiceResponse };
 }
 
 const DAYS: OpeningHoursDay["dayOfWeek"][] = [
@@ -93,6 +97,30 @@ export const test = base.extend<object, Prepared>({
         version: opened.version,
       });
       await use(category);
+    },
+    { scope: "worker" },
+  ],
+  services: [
+    async ({ asAdmin, serviceCategory }, use) => {
+      const create = (
+        name: string,
+        details: Omit<CreateServiceRequest, "name" | "serviceCategoryId">,
+      ) =>
+        asAdmin.post<ServiceResponse>("/api/v1/services", {
+          name: `${name} ${randomUUID()}`,
+          serviceCategoryId: serviceCategory.id,
+          ...details,
+        });
+      await use({
+        fixed: await create("Khám", { price: 150_000 }),
+        byWeight: await create("Tắm", {
+          weightTiers: [
+            { minWeightKg: 0, maxWeightKg: 5, price: 200_000 },
+            { minWeightKg: 5, maxWeightKg: null, price: 300_000 },
+          ],
+        }),
+        anesthetized: await create("Cạo vôi răng", { price: 800_000, requiresAnesthesia: true }),
+      });
     },
     { scope: "worker" },
   ],

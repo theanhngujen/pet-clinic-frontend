@@ -7,6 +7,7 @@ import { ChangeDialog } from "@/components/ChangeDialog";
 import { Details } from "@/components/Details";
 import { Panel } from "@/components/Panel";
 import { PetFields, type PetValues, toPetRequest, valuesOf } from "@/components/PetFields";
+import { StartVisitButton } from "@/components/StartVisitButton";
 import { useIsAtFrontDesk } from "@/hooks/useStaffMember";
 import { saveDeceased, saveNoLongerOwned, savePetDetails } from "@/store/petProfileSlice";
 import { displayDate } from "@/utils/dates";
@@ -40,7 +41,10 @@ export function PetDetails({ pet, onOutdated }: Props) {
         <>
           {status !== "ACTIVE" && <Tag>{t(`petProfile.${status}`)}</Tag>}
           {isAtFrontDesk && status === "ACTIVE" && (
-            <BookingButton pet={pet} onOutdated={onOutdated} />
+            <>
+              <StartVisitButton pet={pet} onOutdated={onOutdated} />
+              <BookingButton pet={pet} onOutdated={onOutdated} />
+            </>
           )}
           {isAtFrontDesk && <Button onClick={opens("details")}>{t("petProfile.edit")}</Button>}
         </>

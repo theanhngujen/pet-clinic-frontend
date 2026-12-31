@@ -2,6 +2,12 @@ import { Form, Select } from "antd";
 import type { Loadable } from "@/store/loadable";
 import { ApiErrorAlert } from "./ApiErrorAlert";
 
+interface Option {
+  value: string;
+  label: string;
+  disabled?: boolean;
+}
+
 interface Props<T> {
   name: string;
   label: string;
@@ -11,7 +17,9 @@ interface Props<T> {
   /** Said when there is nothing to choose from. */
   none?: string;
   onRetry: () => void;
-  toOption: (record: T) => { value: string; label: string };
+  toOption: (record: T) => Option;
+  /** The heading that a record stands below. Searching for it finds all its records. */
+  groupOf?: (record: T) => string;
   onChange?: () => void;
 }
 
@@ -25,6 +33,7 @@ export function LoadedSelectField<T>({
   none,
   onRetry,
   toOption,
+  groupOf,
   onChange,
 }: Props<T>) {
   if (loaded.status === "failed") {
@@ -34,12 +43,19 @@ export function LoadedSelectField<T>({
       </div>
     );
   }
+  const records = loaded.status === "done" ? loaded.data : [];
+  const options = groupOf
+    ? [...new Set(records.map(groupOf))].map((label) => ({
+        label,
+        options: records.filter((record) => groupOf(record) === label).map(toOption),
+      }))
+    : records.map(toOption);
   return (
     <Form.Item name={name} label={label} rules={[{ required: true, message: required }]}>
-      <Select
+      <Select<string, Partial<Option> & { options?: Option[] }>
         showSearch={{ optionFilterProp: "label" }}
         loading={loaded.status !== "done"}
-        options={loaded.status === "done" ? loaded.data.map(toOption) : []}
+        options={options}
         notFoundContent={loaded.status === "done" ? none : null}
         onChange={onChange}
       />

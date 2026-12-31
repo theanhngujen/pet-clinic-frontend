@@ -3,7 +3,8 @@ import { type Loadable, loadedFor, type StartRequest } from "@/store/loadable";
 import { type RootState, useAppDispatch, useAppSelector } from "@/store/store";
 
 /**
- * Loads something from the API each time the component opens or the argument changes. Returns what is loaded for this
+ * Loads something from the API each time the component opens or the argument changes, which is null for a request
+ * without one. Returns what is loaded for this
  * argument, and a function that loads it again.
  */
 export function useLoad<T, Arg>(

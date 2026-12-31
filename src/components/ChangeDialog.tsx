@@ -23,6 +23,15 @@ interface Props<Values extends object, Arg, Result> {
    * carries the version of the record.
    */
   isRepeatable?: boolean;
+  /**
+   * Finds out whether the API applied a change whose answer got lost, for one that must not be sent twice. Gives the
+   * result, or null when it did not.
+   */
+  check?: StartRequest<Result | null, Arg>;
+  /** The refusals after which the value of their field can no longer be chosen, so it is emptied. */
+  emptiesField?: RefusalCode[];
+  /** Called after a refusal, for fields that must offer other values then. */
+  onRefused?: (error: ApiError) => void;
   /** Loads again what the page shows, since it may have changed. */
   onOutdated: () => void;
   onDone: (result: Result) => void;
@@ -30,6 +39,11 @@ interface Props<Values extends object, Arg, Result> {
   /** The fields. */
   children?: ReactNode;
 }
+
+/** Stands in for a check that a dialog does without. */
+const noCheck = (): never => {
+  throw new Error("This change has no check");
+};
 
 type Failure = "refused" | "outdated" | "unknown";
 
@@ -43,6 +57,9 @@ export function ChangeDialog<Values extends object, Arg, Result>({
   toRequest,
   fieldOf = {},
   isRepeatable = false,
+  check,
+  emptiesField = [],
+  onRefused,
   onOutdated,
   onDone,
   onClose,
@@ -51,11 +68,16 @@ export function ChangeDialog<Values extends object, Arg, Result>({
   const { t } = useTranslation();
   const [form] = Form.useForm<Values>();
   const { send, isPending, error } = useChange(change);
+  const checking = useChange(check ?? noCheck);
+  /** What was sent when the answer got lost. */
+  const [unanswered, setUnanswered] = useState<Arg>();
+  const [isNotApplied, setNotApplied] = useState(false);
   const [isOnField, setOnField] = useState(false);
   useFocusReturn();
 
-  const failure = error && failureOf(error);
-  const mustReload = failure === "outdated" || (failure === "unknown" && !isRepeatable);
+  const failure = error && !isNotApplied ? failureOf(error) : undefined;
+  const mustCheck = failure === "unknown" && check !== undefined;
+  const mustReload = failure === "outdated" || (failure === "unknown" && !isRepeatable && !check);
   const close = () => {
     // A refusal that is about no field is about the record, which is then not what the page shows.
     if (failure && !isOnField) {
@@ -65,7 +87,9 @@ export function ChangeDialog<Values extends object, Arg, Result>({
   };
 
   async function submit(values: Values) {
-    const answer = await send(toRequest(values));
+    const request = toRequest(values);
+    setNotApplied(false);
+    const answer = await send(request);
     if (!answer) {
       return;
     }
@@ -75,13 +99,34 @@ export function ChangeDialog<Values extends object, Arg, Result>({
     }
     const errors = fieldErrorsOf(answer.error);
     setOnField(errors.length > 0);
+    setUnanswered(() => request);
+    if (failureOf(answer.error) === "refused") {
+      onRefused?.(answer.error);
+    }
     form.setFields(errors as unknown as Parameters<typeof form.setFields>[0]);
+  }
+
+  async function checkAgain(request: Arg) {
+    const answer = await checking.send(request);
+    if (!answer || answer.error) {
+      return;
+    }
+    if (answer.result === null) {
+      setNotApplied(true);
+    } else {
+      onDone(answer.result);
+    }
   }
 
   function fieldErrorsOf({ code, invalidFields }: ApiError) {
     const field = isExplained(code) && fieldOf[code];
     if (field) {
-      return [{ name: field, errors: [t(`refusal.${code}`)] }];
+      const errors = [t(`refusal.${code}`)];
+      return [
+        emptiesField.includes(code)
+          ? { name: field, errors, value: undefined }
+          : { name: field, errors },
+      ];
     }
     const shown = Object.keys(form.getFieldsValue(true) as object);
     return invalidFields
@@ -94,8 +139,8 @@ export function ChangeDialog<Values extends object, Arg, Result>({
       open
       title={title}
       footer={null}
-      closable={!isPending}
-      keyboard={!isPending}
+      closable={!isPending && !checking.isPending}
+      keyboard={!isPending && !checking.isPending}
       mask={{ closable: false }}
       onCancel={close}
     >
@@ -111,7 +156,10 @@ export function ChangeDialog<Values extends object, Arg, Result>({
       >
         {children}
         <div aria-live="polite" className="mb-5 empty:hidden">
-          {error && failure && !isOnField && <Explanation error={error} failure={failure} />}
+          {error && failure && !isOnField && (
+            <Explanation error={checking.error ?? error} failure={failure} />
+          )}
+          {isNotApplied && <Alert type="info" showIcon title={t("change.notApplied")} />}
         </div>
         <div className="flex justify-end gap-3">
           {mustReload ? (
@@ -120,12 +168,23 @@ export function ChangeDialog<Values extends object, Arg, Result>({
             </Button>
           ) : (
             <>
-              <Button disabled={isPending} onClick={close}>
+              <Button disabled={isPending || checking.isPending} onClick={close}>
                 {t("change.cancel")}
               </Button>
-              <Button type="primary" htmlType="submit" danger={isDangerous} loading={isPending}>
-                {submitLabel}
-              </Button>
+              {mustCheck ? (
+                <Button
+                  type="primary"
+                  autoFocus
+                  loading={checking.isPending}
+                  onClick={() => void checkAgain(unanswered as Arg)}
+                >
+                  {t("change.check")}
+                </Button>
+              ) : (
+                <Button type="primary" htmlType="submit" danger={isDangerous} loading={isPending}>
+                  {submitLabel}
+                </Button>
+              )}
             </>
           )}
         </div>

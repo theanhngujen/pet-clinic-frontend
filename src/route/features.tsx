@@ -1,4 +1,4 @@
-import { TeamOutlined } from "@ant-design/icons";
+import { CalendarOutlined, TeamOutlined } from "@ant-design/icons";
 import type { ComponentType, ReactNode } from "react";
 import type { RouteObject } from "react-router";
 import type { StaffMemberResponse } from "@/api/generatedTypes";
@@ -9,7 +9,7 @@ type Role = StaffMemberResponse["role"];
 interface Feature {
   path: string;
   /** Names the feature in the menu, the header and the translations. */
-  name: "customers";
+  name: "customers" | "appointments";
   icon: ReactNode;
   roles: readonly Role[];
   /** The pages below the path. The one without an address of its own opens from the menu. */
@@ -56,6 +56,20 @@ export const FEATURES: readonly Feature[] = [
             ),
           },
         ],
+      },
+    ],
+  },
+  {
+    path: "/appointments",
+    name: "appointments",
+    icon: <CalendarOutlined />,
+    roles: ["CUSTOMER_SERVICE_STAFF"],
+    pages: [
+      {
+        index: true,
+        lazy: lazily(
+          async () => (await import("@/screens/Appointments/AppointmentsPage")).AppointmentsPage,
+        ),
       },
     ],
   },

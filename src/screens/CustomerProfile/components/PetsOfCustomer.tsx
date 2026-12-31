@@ -2,6 +2,7 @@ import { Button } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
+import { BookingButton } from "@/components/BookingButton";
 import { ChangeDialog } from "@/components/ChangeDialog";
 import { Loaded } from "@/components/Loaded";
 import { Panel } from "@/components/Panel";
@@ -39,7 +40,22 @@ export function PetsOfCustomer({ customerId }: { customerId: string }) {
       }
     >
       <Loaded loaded={pets} loading={t("pets.loading")} failed={t("pets.failed")} onRetry={reload}>
-        {(found) => (found.length === 0 ? <p>{t("pets.none")}</p> : <PetTable pets={found} />)}
+        {(found) =>
+          found.length === 0 ? (
+            <p>{t("pets.none")}</p>
+          ) : (
+            <PetTable
+              pets={found}
+              {...(isAtFrontDesk && {
+                actionsOf: (pet) => (
+                  <div className="flex justify-end gap-2">
+                    <BookingButton pet={pet} namesPet onOutdated={reload} />
+                  </div>
+                ),
+              })}
+            />
+          )
+        }
       </Loaded>
       {isAdding && (
         <ChangeDialog

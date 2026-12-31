@@ -1,10 +1,17 @@
 import { Table, Tag } from "antd";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import type { ReactNode } from "react";
 import type { PetResponse } from "@/api/generatedTypes";
 
+interface Props {
+  pets: PetResponse[];
+  /** What can be done with one of them. */
+  actionsOf?: (pet: PetResponse) => ReactNode;
+}
+
 /** Pets that lead to their profiles. */
-export function PetTable({ pets }: { pets: PetResponse[] }) {
+export function PetTable({ pets, actionsOf }: Props) {
   const { t } = useTranslation();
   return (
     <Table
@@ -27,6 +34,9 @@ export function PetTable({ pets }: { pets: PetResponse[] }) {
         },
         { title: t("pets.species"), render: (_, { species }) => t(`pets.${species}`) },
         { title: t("pets.breed"), render: (_, { breed }) => breed ?? t("pets.unknown") },
+        ...(actionsOf
+          ? [{ key: "actions", render: (_: unknown, pet: PetResponse) => actionsOf(pet) }]
+          : []),
       ]}
     />
   );

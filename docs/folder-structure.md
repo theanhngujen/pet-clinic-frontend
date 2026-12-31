@@ -32,6 +32,7 @@ src/
 └── theme.ts        # the theme of Ant Design, which reads the tokens
 e2e/                # browser flows with a stubbed API
 e2e-backend/        # browser flows against a real backend
+scripts/            # commands for developers, such as `npm run seed:backend`
 contracts/          # the OpenAPI document of the backend
 docs/
 ```

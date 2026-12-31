@@ -14,8 +14,9 @@
     "noUnusedParameters": true,
     "verbatimModuleSyntax": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "paths": { "@/*": ["./src/*"] },
     "skipLibCheck": true
   },
-  "include": ["src", "e2e", "e2e-backend", "*.ts"]
+  "include": ["src", "e2e", "e2e-backend", "scripts", "*.ts"]
 }

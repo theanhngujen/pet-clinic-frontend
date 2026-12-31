@@ -20,8 +20,8 @@ describe("The Pets of a Customer", () => {
     openApp(`/customers/${hoa.id}`);
 
     const list = await pets();
-    expect(await list.findByRole("row", { name: "Mochi Chó Poodle" })).toBeVisible();
-    expect(list.getByRole("row", { name: "Bông Mèo Chưa rõ" })).toBeVisible();
+    expect(await list.findByRole("row", { name: /^Mochi Chó Poodle/ })).toBeVisible();
+    expect(list.getByRole("row", { name: /^Bông Mèo Chưa rõ/ })).toBeVisible();
     expect(list.queryByText("Miu")).not.toBeInTheDocument();
   });
 

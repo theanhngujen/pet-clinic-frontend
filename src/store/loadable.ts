@@ -95,6 +95,16 @@ export function replaced<T extends { id: string }>(shown: Loadable<T>, record: T
     : shown;
 }
 
+/** The same for a list of records. */
+export function replacedIn<T extends { id: string }>(
+  shown: Loadable<T[]>,
+  record: T,
+): Loadable<T[]> {
+  return shown.status === "done"
+    ? { ...shown, data: shown.data.map((one) => (one.id === record.id ? record : one)) }
+    : shown;
+}
+
 function keyOf(arg: unknown): string {
   return JSON.stringify(arg);
 }

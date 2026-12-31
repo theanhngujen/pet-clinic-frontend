@@ -48,6 +48,8 @@ The actions on the profile and the list of Pets are in [Keep the profile of a Cu
 
 Open the same profile from **Mở hồ sơ** or automatically after a successful create. Address the profile by Customer ID and support a direct visit. **Về tra cứu** restores the last search input and result while the app has them in memory, including the result returned by a successful create. When entering a profile directly or reloading without that in-memory context, the action opens a blank lookup.
 
+Below the lookup, **Tìm theo microchip** finds a [Pet](pet-profile.md) by the 15 digits of its Microchip. It is hidden while the create form is open.
+
 The wireframes use Vietnamese copy. The English locale uses equivalent labels and messages. Both locales keep the same actions and states. Associate field errors with their inputs and announce loading and result changes to assistive technology. [Client languages](../adr/0003-react-for-staff-flutter-for-customers.md)
 
 ## Navigation

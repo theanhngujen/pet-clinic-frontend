@@ -11,6 +11,8 @@ import type { StaffMemberResponse } from "@/api/generatedTypes";
 import { clinicReducer } from "./clinicSlice";
 import { customerLookupReducer } from "./customerLookupSlice";
 import { customerProfileReducer } from "./customerProfileSlice";
+import { petLookupReducer } from "./petLookupSlice";
+import { petProfileReducer } from "./petProfileSlice";
 import { personLeft, signInReducer } from "./signInSlice";
 
 /** What a tab tells the other tabs of the app about the Sign-In they share. */
@@ -33,6 +35,8 @@ const sliceReducer = combineReducers({
   clinic: clinicReducer,
   customerLookup: customerLookupReducer,
   customerProfile: customerProfileReducer,
+  petLookup: petLookupReducer,
+  petProfile: petProfileReducer,
 });
 
 export type RootState = ReturnType<typeof sliceReducer>;

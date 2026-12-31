@@ -9,6 +9,7 @@ import { useAppDispatch, useAppSelector } from "@/store/store";
 import { MAX_PHONE_NUMBER_LENGTH } from "@/utils/phoneNumber";
 import { CreateCustomerForm } from "./components/CreateCustomerForm";
 import { LookupResult } from "./components/LookupResult";
+import { MicrochipSearch } from "./components/MicrochipSearch";
 
 /** Finds a Customer of any Clinic by phone number, and creates one when nobody has the number yet. */
 export function CustomerLookupPage() {
@@ -106,6 +107,7 @@ export function CustomerLookupPage() {
           />
         )}
       </div>
+      {!draft && <MicrochipSearch />}
     </>
   );
 }

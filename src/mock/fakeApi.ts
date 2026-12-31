@@ -5,6 +5,7 @@ import type {
   StaffMemberResponse,
 } from "@/api/generatedTypes";
 import { customerHandlers } from "./customerHandlers";
+import { petHandlers } from "./petHandlers";
 import { clinic, customer, type FakeDb, PASSWORD, staff } from "./sampleData";
 
 export const CORRELATION_ID = "61089ce7-8182-469f-b797-22c34365eb3d";
@@ -48,6 +49,7 @@ export class FakeApi {
       ...this.signInHandlers(),
       this.on("get", `/clinics/${clinic.id}`, STAFF, () => HttpResponse.json(clinic)),
       ...customerHandlers(this),
+      ...petHandlers(this),
     ];
   }
 

@@ -34,8 +34,6 @@ Versions are those current on 2026-12-26. The lockfile of each client holds the 
 | `jiti` | 2.7 | Lets ESLint read its configuration in TypeScript |
 | Prettier | 3.10 | Formatting |
 
-Day.js is installed with the first screen that shows a date.
-
 ### Rules of use
 
 - **Design tokens.** Define the colors, fonts and sizes of the staff web app in `src/global.css`, in the `@theme` block of Tailwind. The theme of Ant Design reads them from there, so no value is written twice. It needs real values rather than `var()`, because it computes the colors of hovered, pressed and disabled controls from them.

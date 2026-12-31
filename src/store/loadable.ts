@@ -1,6 +1,7 @@
 import {
   type ActionReducerMapBuilder,
   type AsyncThunk,
+  type AsyncThunkAction,
   createAsyncThunk,
   type Draft,
 } from "@reduxjs/toolkit";
@@ -23,14 +24,17 @@ interface ThunkConfig {
   rejectValue: ApiError;
 }
 
-export type LoadThunk<T, Arg> = AsyncThunk<T, Arg, ThunkConfig>;
+export type ApiThunk<T, Arg> = AsyncThunk<T, Arg, ThunkConfig>;
 
-/** A request to the API that loads something. Its actions hold the argument, so it is not for secrets. */
-export function createLoadThunk<T, Arg>(
+/** Starts such a request, for hooks that work with any of them. */
+export type StartRequest<T, Arg> = (arg: Arg) => AsyncThunkAction<T, Arg, ThunkConfig>;
+
+/** A request to the API that loads or changes something. Its actions hold the argument, so it is not for secrets. */
+export function createApiThunk<T, Arg>(
   type: string,
   request: (http: AxiosInstance, arg: Arg) => Promise<T>,
   shouldLoad: (state: RootState) => boolean = () => true,
-): LoadThunk<T, Arg> {
+): ApiThunk<T, Arg> {
   return createAsyncThunk<T, Arg, ThunkConfig>(
     type,
     async (arg, { extra, rejectWithValue }) => {
@@ -45,17 +49,18 @@ export function createLoadThunk<T, Arg>(
 }
 
 /** Keeps what the thunk loads in this field. Only the answer to the latest request counts. */
-export function trackLoad<Field extends string, T, Arg>(
-  builder: ActionReducerMapBuilder<Record<Field, Loadable<T>>>,
-  thunk: LoadThunk<T, Arg>,
+export function trackLoad<Field extends string, State extends Record<Field, Loadable<T>>, T, Arg>(
+  builder: ActionReducerMapBuilder<State>,
+  thunk: ApiThunk<T, Arg>,
   field: Field,
 ): void {
-  type State = Draft<Record<Field, Loadable<T>>>;
-  const put = (state: State, value: Loadable<T>) => {
-    (state as Record<Field, Loadable<T>>)[field] = value;
+  // A draft of the state has the same fields, which TypeScript cannot tell for a state it does not know.
+  const fieldsOf = (state: Draft<State>) => state as Record<Field, Loadable<T>>;
+  const put = (state: Draft<State>, value: Loadable<T>) => {
+    fieldsOf(state)[field] = value;
   };
-  const isLatest = (state: State, request: string) => {
-    const current = (state as Record<Field, Loadable<T>>)[field];
+  const isLatest = (state: Draft<State>, request: string) => {
+    const current = fieldsOf(state)[field];
     return current.status === "loading" && current.request === request;
   };
   builder
@@ -81,6 +86,13 @@ export function trackLoad<Field extends string, T, Arg>(
 /** What was loaded for this argument, and nothing of what was loaded for another one. */
 export function loadedFor<T>(loadable: Loadable<T>, arg: unknown): Loadable<T> {
   return loadable.status !== "idle" && loadable.key === keyOf(arg) ? loadable : NOT_LOADED;
+}
+
+/** Shows the record that the API returned after a change, if the screen still shows it. */
+export function replaced<T extends { id: string }>(shown: Loadable<T>, record: T): Loadable<T> {
+  return shown.status === "done" && shown.data.id === record.id
+    ? { ...shown, data: record }
+    : shown;
 }
 
 function keyOf(arg: unknown): string {

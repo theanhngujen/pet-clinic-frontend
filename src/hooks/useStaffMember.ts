@@ -10,3 +10,8 @@ export function useStaffMember(): StaffMemberResponse {
     return signIn.staffMember;
   });
 }
+
+/** Whether the person works at the front desk. Others only read what is there. */
+export function useIsAtFrontDesk(): boolean {
+  return useStaffMember().role === "CUSTOMER_SERVICE_STAFF";
+}

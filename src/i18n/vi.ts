@@ -85,6 +85,43 @@ export const vi = {
     loading: "Đang tải hồ sơ…",
     failed: "Không thể tải hồ sơ.",
     missing: "Không tìm thấy hồ sơ khách hàng.",
+    details: "Thông tin liên hệ",
+    edit: "Sửa thông tin",
+    editTitle: "Sửa thông tin khách hàng",
+    save: "Lưu",
+    emailInvalid: "Email không hợp lệ.",
+    changeNumber: "Đổi số điện thoại",
+    newNumber: "Số điện thoại mới",
+    accountCloses:
+      "Khách đang dùng ứng dụng với số cũ. Sau khi đổi, tài khoản ứng dụng bị đóng và khách phải đăng nhập lại bằng số mới.",
+    takesOver:
+      "Nếu số mới thuộc về một khách hàng chưa từng có thú cưng, hồ sơ của khách hàng đó sẽ bị xóa.",
+  },
+  pets: {
+    title: "Thú cưng",
+    loading: "Đang tải thú cưng…",
+    failed: "Không thể tải thú cưng.",
+    none: "Khách hàng chưa có thú cưng nào.",
+    name: "Tên",
+    species: "Loài",
+    breed: "Giống",
+    unknown: "Chưa rõ",
+    DOG: "Chó",
+    CAT: "Mèo",
+  },
+  change: {
+    cancel: "Hủy",
+    refused: "Không thể lưu.",
+    fieldInvalid: "Giá trị này không hợp lệ.",
+    outdated: "Dữ liệu đã thay đổi từ khi bạn mở. Xem lại dữ liệu hiện tại rồi thực hiện lại.",
+    unknown: "Chưa xác định được kết quả. Có thể thay đổi đã được lưu.",
+    reload: "Xem dữ liệu hiện tại",
+  },
+  /** Why the API said no, by its code. */
+  refusal: {
+    "duplicate-phone": "Số điện thoại này thuộc về một khách hàng khác đã có thú cưng.",
+    "invalid-phone-number": "Số điện thoại không hợp lệ. Kiểm tra số rồi thử lại.",
+    "customer-not-found": "Khách hàng này không còn hồ sơ.",
   },
 };
 

@@ -17,6 +17,12 @@ window.matchMedia = (query) =>
     removeEventListener: () => undefined,
   }) as unknown as MediaQueryList;
 
+window.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 beforeAll(async () => {
   api.server.listen({ onUnhandledFrame: "error" });
   await startI18n();

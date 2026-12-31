@@ -1,7 +1,7 @@
 import { TeamOutlined } from "@ant-design/icons";
 import type { ReactNode } from "react";
 import type { RouteObject } from "react-router";
-import type { StaffMemberResponse } from "@/api/generatedApi";
+import type { StaffMemberResponse } from "@/api/generatedTypes";
 import { CustomerLookupPage } from "@/screens/CustomerLookup/CustomerLookupPage";
 import { CustomerProfilePage } from "@/screens/CustomerProfile/CustomerProfilePage";
 

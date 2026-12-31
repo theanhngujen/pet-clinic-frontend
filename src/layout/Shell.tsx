@@ -1,7 +1,7 @@
 import { Alert, Button, Menu } from "antd";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, Outlet, useLocation } from "react-router";
-import type { StaffMemberResponse } from "@/api/generatedApi";
+import type { StaffMemberResponse } from "@/api/generatedTypes";
 import { Brand } from "@/components/Brand";
 import { LanguageButton } from "@/components/LanguageButton";
 import { Position } from "@/components/Position";

@@ -1,6 +1,6 @@
 import { createAction, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { ApiError } from "@/api/apiError";
-import type { StaffMemberResponse } from "@/api/generatedApi";
+import type { StaffMemberResponse } from "@/api/generatedTypes";
 
 /** Whose Sign-In this tab uses. The access token lives here only, so that it is gone with the page (ADR 0004). */
 export type SignInState =
@@ -15,7 +15,7 @@ export type SignInState =
   /** The browser still holds the refresh token, so a reload would sign the previous person in. */
   | { status: "sign-out-failed"; error: ApiError };
 
-/** The person who was working here is gone. Every slice drops what it holds of Customers, drafts included. */
+/** The person who was working here is gone. The store empties every other slice, drafts included. */
 export const personLeft = createAction("signIn/personLeft");
 
 const signInSlice = createSlice({

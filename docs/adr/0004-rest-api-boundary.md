@@ -6,13 +6,22 @@ The React and Flutter clients each have [their own repository](0003-react-for-st
 
 Use the OpenAPI document served at `GET /v3/api-docs` by the backend version the client targets. Application paths start with `/api/v1`. Verify the relevant endpoint, schema and error responses before binding a screen to the API.
 
-Commit a snapshot of the target backend's OpenAPI document at `contracts/openapi.json` in the repository of each client. Update it through a pull request and generate the client code again in that change. Regular builds use the committed contract. The mobile app generates its Dart client from its own snapshot. Each client owns its presentation and localized error messages.
+Commit a snapshot of the target backend's OpenAPI document at `contracts/openapi.json` in the repository of each client. Update it through a pull request and generate the types or the client code again in that change. Regular builds use the committed contract. The mobile app generates its Dart client from its own snapshot. Each client owns its presentation and localized error messages.
 
 Commit the generated code alongside contract updates. Pin the generator versions and have CI generate the code again and fail if the output differs from the committed files.
 
 The document must mark which fields are required and which may be null, and give every operation a name that does not change when another endpoint is added. The backend does so since its [pull request 99](https://github.com/theanhngujen/pet-clinic-backend/pull/99), which the first snapshot includes.
 
-Use Redux Toolkit with RTK Query for staff web API access. Generate its types, endpoints and hooks with `@rtk-query/codegen-openapi`, and never edit the generated file. It invalidates the queries of the same controller after a mutation. Add the tags of other controllers a mutation affects with `enhanceEndpoints`. The initial web stack does not require Redux Saga.
+The staff web app sends every request with axios and keeps the answers in slices of Redux Toolkit, filled by `createAsyncThunk`:
+
+- `openapi-typescript` generates the types from the snapshot. Never edit the generated file. Write an API function by hand, in one module for each area, only when a screen needs it.
+- Interceptors add the access token, refresh it once after a 401 and give every failure one form. They show no messages and do not navigate.
+- Each area has one slice. A request is not started, loading, done with its data, or failed with its error. An answer counts only if it belongs to the latest request of its kind.
+- Nothing is cached. A screen loads its data each time it opens, and uses the record that the API returns after a save.
+- When the person changes or leaves, the store empties every slice but the Sign-In in one place.
+- `createAsyncThunk` puts its arguments and errors into Redux actions. Signing in is therefore an ordinary thunk that keeps the credentials out of them, and a thunk rejects with the API error only, never with the error of axios, which holds the request.
+
+This replaces RTK Query with generated hooks, which the app used until 2026-12-31. With axios the path of a request is explicit, readable and under the control of the app. The price is more code for each operation, and no cache or automatic reload.
 
 Use Dio for HTTP requests in the Customer mobile app and Riverpod to expose loading, data and error states to screens. Apply the client retry rules below to mobile requests.
 

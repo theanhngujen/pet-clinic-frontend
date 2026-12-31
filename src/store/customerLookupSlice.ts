@@ -1,7 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { ApiError } from "@/api/apiError";
-import type { CustomerResponse } from "@/api/generatedApi";
-import { personLeft } from "./signInSlice";
+import type { CustomerResponse } from "@/api/generatedTypes";
 
 /** The last lookup and the draft of a new Customer. They stay while the person works, so that they can come back. */
 export interface CustomerLookupState {
@@ -150,9 +149,6 @@ const customerLookupSlice = createSlice({
         draft.step = { kind: "ready", stillEmpty: true };
       }
     },
-  },
-  extraReducers: (builder) => {
-    builder.addCase(personLeft, () => initialState);
   },
 });
 

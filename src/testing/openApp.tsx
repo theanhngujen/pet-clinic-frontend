@@ -16,6 +16,7 @@ export function openApp(address = "/") {
   return {
     user: userEvent.setup(),
     store: app.store,
+    http: app.http,
     address: () => createPath(app.router.state.location),
     goTo: (path: string) => act(() => app.router.navigate(path)),
     goBack: () => act(() => app.router.navigate(-1)),

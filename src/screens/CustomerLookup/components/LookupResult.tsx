@@ -1,7 +1,7 @@
 import { Button } from "antd";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import type { CustomerResponse } from "@/api/generatedApi";
+import type { CustomerResponse } from "@/api/generatedTypes";
 import { ApiErrorAlert } from "@/components/ApiErrorAlert";
 import { useStaffMember } from "@/hooks/useStaffMember";
 import { draftOpened, type LookupOutcome, type MatchReason } from "@/store/customerLookupSlice";

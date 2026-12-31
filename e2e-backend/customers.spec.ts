@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import type { StaffSignInRequest } from "../src/api/generatedApi";
+import type { StaffSignInRequest } from "../src/api/generatedTypes";
 import { signInAs } from "../e2e/signInAs";
 import { randomPhoneNumber, test } from "./fixtures";
 

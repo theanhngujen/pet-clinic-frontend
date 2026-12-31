@@ -1,10 +1,12 @@
 import { Alert } from "antd";
+import { useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
-import { apiErrorOf } from "@/api/apiError";
-import { type CustomerResponse, useCustomerGetQuery } from "@/api/generatedApi";
+import type { CustomerResponse } from "@/api/generatedTypes";
 import { ApiErrorAlert } from "@/components/ApiErrorAlert";
-import { useAppSelector } from "@/store/store";
+import { loadCustomer } from "@/store/customerProfileSlice";
+import { loadedFor } from "@/store/loadable";
+import { useAppDispatch, useAppSelector } from "@/store/store";
 import { displayPhoneNumber } from "@/utils/phoneNumber";
 
 /** What is known of the Customer in the address, to read only. */
@@ -21,7 +23,7 @@ export function CustomerProfilePage() {
       <h1 className="mt-3 mb-6 text-3xl font-bold tracking-tight">{t("profile.title")}</h1>
       <div aria-live="polite" className="grid max-w-2xl gap-5">
         {isNew && <Alert type="success" showIcon title={t("createCustomer.created")} />}
-        <Profile key={id} id={id} />
+        <Profile id={id} />
       </div>
     </>
   );
@@ -29,27 +31,23 @@ export function CustomerProfilePage() {
 
 function Profile({ id }: { id: string }) {
   const { t } = useTranslation();
-  const {
-    data: customer,
-    error,
-    isFetching,
-    refetch,
-  } = useCustomerGetQuery({ id }, { refetchOnMountOrArgChange: true });
-  // An earlier answer is shown while it is read again, but not once that failed.
-  if (customer && !error) {
-    return <Details customer={customer} />;
+  const dispatch = useAppDispatch();
+  const customer = useAppSelector((state) => loadedFor(state.customerProfile.customer, id));
+  const load = useCallback(() => void dispatch(loadCustomer(id)), [dispatch, id]);
+  useEffect(load, [load]);
+
+  if (customer.status === "done") {
+    return <Details customer={customer.data} />;
   }
-  if (isFetching || !error) {
+  if (customer.status !== "failed") {
     return <p className="text-muted">{t("profile.loading")}</p>;
   }
-  const refusal = apiErrorOf(error);
+  const { error } = customer;
   // An address with something else than an id has no Customer either.
-  if (refusal.status === 404 || refusal.status === 400) {
+  if (error.status === 404 || error.status === 400) {
     return <p>{t("profile.missing")}</p>;
   }
-  return (
-    <ApiErrorAlert message={t("profile.failed")} error={refusal} onRetry={() => void refetch()} />
-  );
+  return <ApiErrorAlert message={t("profile.failed")} error={error} onRetry={load} />;
 }
 
 function Details({ customer }: { customer: CustomerResponse }) {

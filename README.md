@@ -63,11 +63,11 @@ As this Admin, the command creates its own Clinics and staff through the API, wi
 
 The [folder structure](docs/folder-structure.md) says where each kind of file goes.
 
-To add a feature to the menu, add it to `FEATURES` in `src/route/features.tsx` with its pages and the roles that may see them. State that a feature keeps between its pages belongs in a slice of the store that empties itself on `personLeft`, so that the next person at the computer does not see it.
+To add a feature to the menu, add it to `FEATURES` in `src/route/features.tsx` with its pages and the roles that may see them. State that a feature keeps between its pages belongs in a slice of the store, which empties them all when the person leaves, so that the next person at the computer does not see it.
 
 ## Update the contract
 
-With the target backend running, save its OpenAPI document and generate the client again. Commit both, and copy `GLOSSARY.md` from the backend in the same change.
+With the target backend running, save its OpenAPI document and generate the types again. Commit both, and copy `GLOSSARY.md` from the backend in the same change.
 
 ```sh
 curl -s http://localhost:8080/v3/api-docs | npx prettier --parser json-stringify > contracts/openapi.json

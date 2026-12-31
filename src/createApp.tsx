@@ -1,7 +1,8 @@
 import { type createBrowserRouter, Navigate, type RouteObject } from "react-router";
+import { createSignedInHttp } from "@/api/http";
 import { FEATURES, maySee } from "@/route/features";
 import { SignInGate } from "@/route/SignInGate";
-import { followSignIn, followSignOut, start } from "@/store/signInActions";
+import { followSignIn, followSignOut, refreshSignIn, start } from "@/store/signInActions";
 import { type Announcement, createStore } from "@/store/store";
 
 const TABS_CHANNEL = "pet-health.sign-in";
@@ -27,7 +28,12 @@ export function createApp(
   const router = createRouter(routes);
   const openFirstPage = () => void router.navigate("/", { replace: true });
   const tabs = new BroadcastChannel(TABS_CHANNEL);
+  const http = createSignedInHttp({
+    current: () => store.getState().signIn,
+    refresh: () => store.dispatch(refreshSignIn()),
+  });
   const store = createStore({
+    http,
     openFirstPage,
     openFirstPageUnlessAllowed: (role) => {
       if (!maySee(role, router.state.location.pathname)) {
@@ -49,6 +55,7 @@ export function createApp(
   return {
     router,
     store,
+    http,
     close: () => {
       tabs.close();
       router.dispose();

@@ -13,6 +13,30 @@ npm run dev
 
 Open <http://localhost:5173>. The development server passes `/api` on to the backend. Set `PHSMS_API_URL` when the backend listens elsewhere. On its first start the backend creates an Admin from the settings in its `.env`.
 
+### Without a backend
+
+`npm run dev:mock` opens the app on <http://localhost:5174> with made-up data, to try the screens and their flow. The browser answers the requests to the API itself and keeps the data until you open <http://localhost:5174/?reset>.
+
+Sign in with the password `mat-khau-thu` as one of these people:
+
+| Username      | Role                                  |
+| ------------- | ------------------------------------- |
+| `lan`, `minh` | Customer Service Staff                |
+| `admin`       | Admin, who cannot create a Customer   |
+| `bacsi`       | Veterinarian, who has no features yet |
+
+These phone numbers show the states of Customer lookup. Any other valid number has no Customer yet. The last four cause their trouble once after each page load.
+
+| Phone number      | What happens                                                          |
+| ----------------- | --------------------------------------------------------------------- |
+| `0912 345 678`    | A Customer with all details                                           |
+| `0987 654 321`    | A Customer without a name                                             |
+| `+1 415 555 2671` | A Customer with a foreign number                                      |
+| `0900 000 001`    | The lookup fails                                                      |
+| `0900 000 002`    | A colleague creates the Customer before you save                      |
+| `0900 000 003`    | The connection is lost while saving, and the Customer was created     |
+| `0900 000 004`    | The connection is lost while saving, and the Customer was not created |
+
 ## Check a change
 
 | Command                          | What it does                                                                                                                                        |

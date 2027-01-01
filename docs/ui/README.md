@@ -10,3 +10,4 @@
 | Customer Service Staff, and Admin read-only | [Keep the profile of a Pet](pet-profile.md) |
 | Customer Service Staff | [Book and check in Appointments](appointments.md) |
 | Customer Service Staff | [Run a Visit at the front desk](visits.md) |
+| Customer Service Staff | [Settle an Invoice at the front desk](invoices.md) |

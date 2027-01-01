@@ -6,6 +6,7 @@ import type {
 } from "@/api/generatedTypes";
 import { appointmentHandlers } from "./appointmentHandlers";
 import { customerHandlers } from "./customerHandlers";
+import { invoiceHandlers } from "./invoiceHandlers";
 import { petHandlers } from "./petHandlers";
 import { visitHandlers } from "./visitHandlers";
 import { clinic, customer, type FakeDb, PASSWORD, staff } from "./sampleData";
@@ -54,6 +55,7 @@ export class FakeApi {
       ...petHandlers(this),
       ...appointmentHandlers(this),
       ...visitHandlers(this),
+      ...invoiceHandlers(this),
     ];
   }
 

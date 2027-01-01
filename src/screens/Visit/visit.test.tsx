@@ -121,6 +121,7 @@ describe("The page of a Visit", () => {
       screen.queryByRole("button", { name: /cân nặng|dịch vụ|Hoàn tất/ }),
     ).not.toBeInTheDocument();
     expect(api.countOf("GET /api/v1/visits/v1/services")).toBe(0);
+    expect(screen.queryByRole("link", { name: "Xem hóa đơn" })).not.toBeInTheDocument();
   });
 
   it("says when the Pet has no such Visit", async () => {
@@ -267,15 +268,20 @@ describe("Completing a Visit", () => {
     expect(screen.getByText("Ghi cân nặng trước khi hoàn tất.")).toBeVisible();
   });
 
-  it("asks first, and then offers no more changes", async () => {
-    const { user } = openApp(PAGE);
+  it("asks first, and then opens the Invoice, which opens from the Visit again", async () => {
+    const { user, address } = openApp(PAGE);
     await user.click(await screen.findByRole("button", { name: "Hoàn tất lượt khám" }));
     expect(inDialog().getByText(/Không thể hoàn tác/)).toBeVisible();
     await user.click(inDialog().getByRole("button", { name: "Hoàn tất lượt khám" }));
 
+    expect(await screen.findByRole("heading", { name: "Hóa đơn" })).toBeVisible();
+    expect(address()).toBe(`${PAGE}/invoice`);
+    expect(await screen.findByRole("cell", { name: "Tắm sấy" })).toBeVisible();
+    await user.click(screen.getByRole("link", { name: /Về lượt khám/ }));
     expect(await screen.findByText("Đã hoàn tất")).toBeVisible();
-    await dialogIsGone();
     expect(screen.queryByRole("button", { name: "Sửa cân nặng" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("link", { name: "Xem hóa đơn" }));
+    expect(address()).toBe(`${PAGE}/invoice`);
   });
 
   it("explains that a Surgery is not finished", async () => {

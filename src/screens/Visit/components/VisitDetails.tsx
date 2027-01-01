@@ -1,7 +1,7 @@
 import { Alert, Button } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import type { VisitResponse } from "@/api/generatedTypes";
 import { ChangeDialog } from "@/components/ChangeDialog";
 import { Details } from "@/components/Details";
@@ -17,16 +17,20 @@ import { WeightDialog } from "./WeightDialog";
 interface Props {
   visit: VisitResponse;
   isChangeable: boolean;
+  /** Whether the person may open the Invoice, which a completed Visit gets. */
+  hasInvoice: boolean;
   onOutdated: () => void;
 }
 
 /** Who is at the Visit and how far it is. The front desk records the weight and completes the Visit here. */
-export function VisitDetails({ visit, isChangeable, onOutdated }: Props) {
+export function VisitDetails({ visit, isChangeable, hasInvoice, onOutdated }: Props) {
   const { t } = useTranslation();
   const language = useLanguage();
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const [open, setOpen] = useState<"weight" | "completion">();
-  const { id, petName, customerId, customerName, weightKg } = visit;
+  const { id, petId, petName, customerId, customerName, weightKg } = visit;
+  const invoicePage = `/pets/${petId}/visits/${id}/invoice`;
   const close = () => {
     setOpen(undefined);
   };
@@ -71,6 +75,11 @@ export function VisitDetails({ visit, isChangeable, onOutdated }: Props) {
           )}
         </div>
       )}
+      {hasInvoice && (
+        <p className="mt-6 border-t border-line pt-4 font-medium">
+          <Link to={invoicePage}>{t("invoice.open")}</Link>
+        </p>
+      )}
       {open === "weight" && (
         <WeightDialog
           visit={visit}
@@ -90,7 +99,7 @@ export function VisitDetails({ visit, isChangeable, onOutdated }: Props) {
           change={saveCompletion}
           toRequest={() => id}
           onOutdated={onOutdated}
-          onDone={close}
+          onDone={() => void navigate(invoicePage)}
           onClose={close}
         >
           <Alert type="warning" showIcon title={t("visit.completeWarning")} className="mb-5!" />

@@ -1,6 +1,7 @@
 import { HttpResponse } from "msw";
 import type { RecordWeightRequest, StartVisitRequest, VisitResponse } from "@/api/generatedTypes";
 import { displayDateOf } from "@/utils/dates";
+import { issueInvoice } from "./invoiceHandlers";
 import { type FakeApi, FRONT_DESK, refuse, STAFF } from "./fakeApi";
 import {
   clinic,
@@ -103,6 +104,7 @@ export function visitHandlers(api: FakeApi) {
       if (appointment) {
         appointment.state = "COMPLETED";
       }
+      issueInvoice(db, api.storage.newId(), found);
       return HttpResponse.json(found);
     }),
     api.on("get", "/visits/:id/services", STAFF, ({ params, db }) =>

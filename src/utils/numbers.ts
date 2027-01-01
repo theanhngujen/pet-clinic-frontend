@@ -9,6 +9,14 @@ export function displayVnd(amount: number, language: Language): string {
   );
 }
 
+/** Reads whole VND that were typed with or without separators, such as `50.000`. Anything else is not a number. */
+export function readVnd(typed: string): number {
+  const compact = typed.trim();
+  return /^(\d+|\d{1,3}([., ]\d{3})+)$/.test(compact)
+    ? Number(compact.replace(/[., ]/g, ""))
+    : Number.NaN;
+}
+
 /** Shows a weight such as `6,4 kg`. */
 export function displayWeight(weightKg: number, language: Language): string {
   return `${new Intl.NumberFormat(LOCALE[language]).format(weightKg)} kg`;

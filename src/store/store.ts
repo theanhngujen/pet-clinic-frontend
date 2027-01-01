@@ -12,6 +12,7 @@ import { appointmentsReducer } from "./appointmentsSlice";
 import { clinicReducer } from "./clinicSlice";
 import { customerLookupReducer } from "./customerLookupSlice";
 import { customerProfileReducer } from "./customerProfileSlice";
+import { invoicesReducer } from "./invoicesSlice";
 import { petLookupReducer } from "./petLookupSlice";
 import { petProfileReducer } from "./petProfileSlice";
 import { personLeft, signInReducer } from "./signInSlice";
@@ -38,6 +39,7 @@ const sliceReducer = combineReducers({
   appointments: appointmentsReducer,
   customerLookup: customerLookupReducer,
   customerProfile: customerProfileReducer,
+  invoices: invoicesReducer,
   petLookup: petLookupReducer,
   petProfile: petProfileReducer,
   visits: visitsReducer,

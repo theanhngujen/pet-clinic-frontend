@@ -11,7 +11,7 @@ async function addService(page: Page, name: string): Promise<void> {
   await dialog(page).getByRole("button", { name: "Thêm" }).click();
 }
 
-test("a walk-in is weighed, gets Services and is completed", async ({
+test("a walk-in is weighed, gets Services and an Invoice", async ({
   page,
   frontDesk,
   createCustomer,
@@ -62,6 +62,10 @@ test("a walk-in is weighed, gets Services and is completed", async ({
   await page.getByRole("link", { name: "Mở lượt khám của Mochi" }).click();
   await page.getByRole("button", { name: "Hoàn tất lượt khám" }).click();
   await dialog(page).getByRole("button", { name: "Hoàn tất lượt khám" }).click();
+  // The backend issues the Invoice after it answered, so the page may have to wait for it.
+  await expect(page.getByText("Chưa thanh toán")).toBeVisible();
+  await expect(page.getByRole("cell", { name: services.byWeight.name })).toBeVisible();
+  await page.getByRole("link", { name: "Về lượt khám" }).click();
   await expect(page.getByText("Đã hoàn tất")).toBeVisible();
   await expect(page.getByRole("button", { name: "Sửa cân nặng" })).toBeHidden();
 });

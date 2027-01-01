@@ -4,6 +4,8 @@ import type {
   ClinicResponse,
   CustomerResponse,
   EarlierMicrochipNumberResponse,
+  InvoiceLineResponse,
+  InvoiceResponse,
   PetResponse,
   ServiceCategoryResponse,
   ServicePerformedResponse,
@@ -224,6 +226,71 @@ export function servicePerformed(
   };
 }
 
+/** What an Invoice charges for a Service. */
+export function serviceLine(
+  id: string,
+  name: string,
+  unitPrice: number,
+  priceOverrideReason: string | null = null,
+): InvoiceLineResponse {
+  return {
+    id,
+    kind: "SERVICE",
+    name,
+    priceOverrideReason,
+    quantity: 1,
+    unitPrice,
+    amount: unitPrice,
+  };
+}
+
+export function medicineLine(
+  id: string,
+  name: string,
+  unitPrice: number,
+  quantity: number,
+): InvoiceLineResponse {
+  return {
+    id,
+    kind: "MEDICINE",
+    name,
+    priceOverrideReason: null,
+    quantity,
+    unitPrice,
+    amount: unitPrice * quantity,
+  };
+}
+
+export function invoice(
+  id: string,
+  { id: visitId, clinicId, clinicName, customerId, customerName, petId, petName }: VisitResponse,
+  lines: InvoiceLineResponse[],
+  details: Partial<InvoiceResponse> = {},
+): InvoiceResponse {
+  const subtotal = lines.reduce((sum, { amount }) => sum + amount, 0);
+  return {
+    id,
+    visitId,
+    clinicId,
+    clinicName,
+    customerId,
+    customerName,
+    petId,
+    petName,
+    state: "UNPAID",
+    lines,
+    subtotal,
+    manualDiscount: null,
+    total: subtotal - (details.manualDiscount?.amount ?? 0),
+    issuedAt: new Date().toISOString(),
+    paymentMethod: null,
+    paidAt: null,
+    refund: null,
+    version: 0,
+    ...details,
+  };
+}
+
 /** @param startsAt a local time such as `2026-12-31T08:30` */
 export function appointment(
   id: string,
@@ -261,6 +328,9 @@ export interface FakeDb {
   visits: VisitResponse[];
   servicesPerformed: ServicePerformedResponse[];
   appointments: ClinicAppointmentResponse[];
+  invoices: InvoiceResponse[];
+  /** When the open Payment Link of an Invoice was created, by the id of the Invoice. */
+  paymentLinks: Record<string, string>;
 }
 
 export function sampleDb(): FakeDb {
@@ -277,5 +347,20 @@ export function sampleDb(): FakeDb {
       appointment("id-of-no-show", miu, `${today()}T08:00`, { state: "NO_SHOW" }),
       appointment("id-of-booked", mochi, `${today()}T09:30`, { note: "Bỏ ăn hai ngày" }),
     ],
+    invoices: [
+      invoice(
+        "id-of-past-invoice",
+        pastVisit,
+        [serviceLine("id-of-past-line", consultation.name, 150_000)],
+        {
+          state: "PAID",
+          issuedAt: "2026-03-09T18:45:00Z",
+          paymentMethod: "CASH",
+          paidAt: "2026-03-09T18:50:00Z",
+          version: 1,
+        },
+      ),
+    ],
+    paymentLinks: {},
   });
 }

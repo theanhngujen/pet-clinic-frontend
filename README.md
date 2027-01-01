@@ -1,6 +1,6 @@
 # Staff web app
 
-The React app for Admins, Veterinarians and Customer Service Staff. It has [sign-in and the application shell](docs/ui/staff-sign-in.md) and [Customer lookup](docs/ui/customer-lookup.md). The [tech stack](docs/tech-stack.md) lists its libraries, and the [documentation](docs/README.md) the decisions behind it.
+The React app for Admins, Veterinarians and Customer Service Staff. The [UI specifications](docs/ui/README.md) describe what each role can do with it. The [tech stack](docs/tech-stack.md) lists its libraries, and the [documentation](docs/README.md) the decisions behind it.
 
 ## Run locally
 
@@ -12,6 +12,16 @@ npm run dev
 ```
 
 Open <http://localhost:5173>. The development server passes `/api` on to the backend. Set `PHSMS_API_URL` when the backend listens elsewhere. On its first start the backend creates an Admin from the settings in its `.env`.
+
+### With something to work with
+
+A new backend has no Clinic, staff or Services. This command creates them through the API, on this computer only, and prints the passwords of the staff it creates. It needs the settings of the [flows against a real backend](#against-a-real-backend). What is already there stays as it is, so you can repeat it.
+
+```sh
+npm run seed:backend
+```
+
+Then sign in as `letan.quan1`, who works at the front desk, or as the Veterinarian `bacsi.quan1`.
 
 ### Without a backend
 

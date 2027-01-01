@@ -21,6 +21,14 @@ window.matchMedia = (query) =>
     removeEventListener: () => undefined,
   }) as unknown as MediaQueryList;
 
+// jsdom knows no pseudo-elements. It would answer for the element itself, and slowly report each question as an error.
+const getComputedStyle = window.getComputedStyle.bind(window);
+window.getComputedStyle = (element) => getComputedStyle(element);
+
+// Ant Design writes 200 kB of CSS into the page, and jsdom matches all of it again for each element whose accessible
+// name a test asks for. That took over a second for one row of a table. The browser flows show the real styles.
+Object.defineProperty(HTMLStyleElement.prototype, "innerHTML", { set: () => undefined });
+
 window.ResizeObserver = class {
   observe() {}
   unobserve() {}

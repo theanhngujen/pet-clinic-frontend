@@ -8,6 +8,7 @@ import type { AxiosInstance } from "axios";
 import { useDispatch, useSelector } from "react-redux";
 import type { ApiError } from "@/api/apiError";
 import type { StaffMemberResponse } from "@/api/generatedTypes";
+import { appointmentsReducer } from "./appointmentsSlice";
 import { clinicReducer } from "./clinicSlice";
 import { customerLookupReducer } from "./customerLookupSlice";
 import { customerProfileReducer } from "./customerProfileSlice";
@@ -33,6 +34,7 @@ export interface AppServices {
 const sliceReducer = combineReducers({
   signIn: signInReducer,
   clinic: clinicReducer,
+  appointments: appointmentsReducer,
   customerLookup: customerLookupReducer,
   customerProfile: customerProfileReducer,
   petLookup: petLookupReducer,

@@ -1,8 +1,11 @@
+import { today } from "@/utils/dates";
 import type {
+  ClinicAppointmentResponse,
   ClinicResponse,
   CustomerResponse,
   EarlierMicrochipNumberResponse,
   PetResponse,
+  ServiceCategoryResponse,
   StaffMemberResponse,
   VaccinationResponse,
   VisitResponse,
@@ -146,6 +149,38 @@ export function visit(
   };
 }
 
+export const examination = serviceCategory("id-of-examination", "Khám bệnh");
+export const grooming = serviceCategory("id-of-grooming", "Grooming");
+export const serviceCategories = [examination, grooming];
+
+function serviceCategory(id: string, name: string): ServiceCategoryResponse {
+  return { id, name, bookedByStaffOnly: false, active: true, version: 0 };
+}
+
+/** @param startsAt a local time such as `2026-12-31T08:30` */
+export function appointment(
+  id: string,
+  { id: petId, name: petName, customerId }: PetResponse,
+  startsAt: string,
+  details: Partial<ClinicAppointmentResponse> = {},
+): ClinicAppointmentResponse {
+  const { serviceCategoryId = examination.id } = details;
+  return {
+    id,
+    state: "BOOKED",
+    startsAt,
+    customerId,
+    customerName: hoa.name,
+    petId,
+    petName,
+    serviceCategoryId,
+    serviceCategoryName: serviceCategories.find((one) => one.id === serviceCategoryId)?.name ?? "",
+    note: null,
+    cancellationReason: null,
+    ...details,
+  };
+}
+
 /** What the API has stored. Its handlers change it in place. */
 export interface FakeDb {
   /** Whose refresh token the browser holds. */
@@ -157,6 +192,7 @@ export interface FakeDb {
   /** By the id of the Pet, latest first. */
   earlierMicrochipNumbers: Record<string, EarlierMicrochipNumberResponse[]>;
   visits: VisitResponse[];
+  appointments: ClinicAppointmentResponse[];
 }
 
 export function sampleDb(): FakeDb {
@@ -166,5 +202,9 @@ export function sampleDb(): FakeDb {
     vaccinations: { [mochi.id]: [rabies] },
     earlierMicrochipNumbers: {},
     visits: [pastVisit],
+    appointments: [
+      appointment("id-of-no-show", miu, `${today()}T08:00`, { state: "NO_SHOW" }),
+      appointment("id-of-booked", mochi, `${today()}T09:30`, { note: "Bỏ ăn hai ngày" }),
+    ],
   });
 }

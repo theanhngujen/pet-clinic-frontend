@@ -17,7 +17,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:e2e:backend": "playwright test --config playwright.backend.config.ts"
+    "test:e2e:backend": "playwright test --config playwright.backend.config.ts",
+    "seed:backend": "node scripts/seedBackend.ts"
   },
   "dependencies": {
     "@ant-design/cssinjs": "~2.1.2",

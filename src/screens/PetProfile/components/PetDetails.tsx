@@ -2,6 +2,7 @@ import { Alert, Button, Tag } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PetResponse } from "@/api/generatedTypes";
+import { BookingButton } from "@/components/BookingButton";
 import { ChangeDialog } from "@/components/ChangeDialog";
 import { Details } from "@/components/Details";
 import { Panel } from "@/components/Panel";
@@ -38,6 +39,9 @@ export function PetDetails({ pet, onOutdated }: Props) {
       actions={
         <>
           {status !== "ACTIVE" && <Tag>{t(`petProfile.${status}`)}</Tag>}
+          {isAtFrontDesk && status === "ACTIVE" && (
+            <BookingButton pet={pet} onOutdated={onOutdated} />
+          )}
           {isAtFrontDesk && <Button onClick={opens("details")}>{t("petProfile.edit")}</Button>}
         </>
       }

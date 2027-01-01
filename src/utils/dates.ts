@@ -31,6 +31,21 @@ export function today(): string {
   return inVietnam().format(ISO_DATE);
 }
 
+/** The day so many days after another, or before it. */
+export function daysAfter(date: string, days: number): string {
+  return dayjs(date).add(days, "day").format(ISO_DATE);
+}
+
+/** Whether this is a day such as `2026-12-31`, for what stands in an address. */
+export function isIsoDate(text: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(text) && dayjs(text).format(ISO_DATE) === text;
+}
+
+/** The time of a local moment such as `2026-12-31T08:30`, which is already Vietnamese time. */
+export function displayTimeOfDay(localMoment: string): string {
+  return localMoment.slice(11, 16);
+}
+
 export function toIsoDate(date: Dayjs): string {
   return date.format(ISO_DATE);
 }

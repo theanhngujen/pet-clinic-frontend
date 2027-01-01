@@ -4,6 +4,7 @@ import type {
   CustomerResponse,
   StaffMemberResponse,
 } from "@/api/generatedTypes";
+import { appointmentHandlers } from "./appointmentHandlers";
 import { customerHandlers } from "./customerHandlers";
 import { petHandlers } from "./petHandlers";
 import { clinic, customer, type FakeDb, PASSWORD, staff } from "./sampleData";
@@ -50,6 +51,7 @@ export class FakeApi {
       this.on("get", `/clinics/${clinic.id}`, STAFF, () => HttpResponse.json(clinic)),
       ...customerHandlers(this),
       ...petHandlers(this),
+      ...appointmentHandlers(this),
     ];
   }
 

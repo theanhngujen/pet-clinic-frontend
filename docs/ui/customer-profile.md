@@ -17,7 +17,7 @@ Số điện thoại  [Số điện thoại]
 Email          [khi có dữ liệu]
 Địa chỉ        [khi có dữ liệu]
 
-Thú cưng
+Thú cưng                                             [Thêm thú cưng]
 Tên            Loài           Giống
 [Tên]          [Chó hoặc Mèo] [Giống hoặc Chưa rõ]
 ```
@@ -76,5 +76,5 @@ After a change the profile and the retained lookup show what the API returned. I
 4. The dialog for the number says that the Customer Account is closed, if there is one, and that a Customer who never had a Pet loses their profile if they hold the new number.
 5. `duplicate-phone` and `invalid-phone-number` are explained beside the field.
 6. After a change, **Về tra cứu** shows neither the old details nor the old number.
-7. Active Pets are listed with name, species and breed.
+7. Active Pets are listed with name, species and breed. Each name opens the [profile of the Pet](pet-profile.md), and so does saving a new one.
 8. An Admin sees the profile and the Pets without any action.

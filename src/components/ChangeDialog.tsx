@@ -57,7 +57,8 @@ export function ChangeDialog<Values extends object, Arg, Result>({
   const failure = error && failureOf(error);
   const mustReload = failure === "outdated" || (failure === "unknown" && !isRepeatable);
   const close = () => {
-    if (mustReload || failure === "unknown") {
+    // A refusal that is about no field is about the record, which is then not what the page shows.
+    if (failure && !isOnField) {
       onOutdated();
     }
     onClose();

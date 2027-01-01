@@ -1,8 +1,11 @@
 import type {
   ClinicResponse,
   CustomerResponse,
+  EarlierMicrochipNumberResponse,
   PetResponse,
   StaffMemberResponse,
+  VaccinationResponse,
+  VisitResponse,
 } from "@/api/generatedTypes";
 
 export const PASSWORD = "mat-khau-thu";
@@ -57,6 +60,13 @@ export const mochi = pet("id-of-mochi", {
   breed: "Poodle",
   sex: "MALE",
   dateOfBirth: "2023-04-12",
+  microchip: {
+    number: "900000000000001",
+    implantedOn: "2023-07-01",
+    visitId: null,
+    clinicId: null,
+    clinicName: null,
+  },
 });
 export const miu = pet("id-of-miu", { customerId: hoa.id, name: "Miu", species: "CAT" });
 
@@ -77,17 +87,84 @@ export function pet(
   };
 }
 
+const EMPTY_RECORD: VisitResponse["medicalRecord"] = {
+  symptoms: null,
+  diagnosis: null,
+  treatmentPlan: null,
+  internalNote: null,
+  prescription: [],
+  addenda: [],
+};
+
+export const rabies: VaccinationResponse = {
+  id: "id-of-rabies",
+  visitId: "id-of-past-visit",
+  clinicId: clinic.id,
+  clinicName: clinic.name,
+  vaccineId: "id-of-rabies-vaccine",
+  vaccineName: "Rabisin",
+  // Already the next day in Vietnam.
+  vaccinatedAt: "2026-03-09T18:30:00Z",
+  nextDueDate: "2027-03-10",
+  superseded: false,
+};
+
+export const pastVisit = visit("id-of-past-visit", mochi, {
+  state: "COMPLETED",
+  startedAt: "2026-03-09T18:00:00Z",
+  completedAt: "2026-03-09T18:45:00Z",
+  weightKg: 6.4,
+  medicalRecord: { ...EMPTY_RECORD, diagnosis: "Khỏe mạnh" },
+});
+
+export function visit(
+  id: string,
+  { id: petId, name: petName, customerId }: PetResponse,
+  details: Partial<VisitResponse> = {},
+): VisitResponse {
+  return {
+    id,
+    state: "OPEN",
+    emergency: false,
+    appointmentId: null,
+    clinicId: clinic.id,
+    clinicName: clinic.name,
+    customerId,
+    customerName: hoa.name,
+    petId,
+    petName,
+    veterinarianId: veterinarian.id,
+    veterinarianUsername: veterinarian.username,
+    weightKg: null,
+    startedAt: new Date().toISOString(),
+    completedAt: null,
+    medicalRecord: EMPTY_RECORD,
+    surgeries: [],
+    withoutAnesthesiaConsent: null,
+    version: 0,
+    ...details,
+  };
+}
+
 /** What the API has stored. Its handlers change it in place. */
 export interface FakeDb {
   /** Whose refresh token the browser holds. */
   signedInAs?: StaffMemberResponse | undefined;
   customers: CustomerResponse[];
   pets: PetResponse[];
+  /** By the id of the Pet. */
+  vaccinations: Record<string, VaccinationResponse[]>;
+  /** By the id of the Pet, latest first. */
+  earlierMicrochipNumbers: Record<string, EarlierMicrochipNumberResponse[]>;
+  visits: VisitResponse[];
 }
 
 export function sampleDb(): FakeDb {
   return structuredClone({
     customers: [hoa, withoutName, foreigner],
     pets: [mochi, miu],
+    vaccinations: { [mochi.id]: [rabies] },
+    earlierMicrochipNumbers: {},
+    visits: [pastVisit],
   });
 }

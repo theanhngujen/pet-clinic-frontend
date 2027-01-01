@@ -1,6 +1,7 @@
 import { type createBrowserRouter, Navigate, type RouteObject } from "react-router";
 import { createSignedInHttp } from "@/api/http";
-import { FEATURES, maySee } from "@/route/features";
+import { PageFailed } from "@/layout/PageFailed";
+import { areasOf, FEATURES, maySee } from "@/route/features";
 import { SignInGate } from "@/route/SignInGate";
 import { followSignIn, followSignOut, refreshSignIn, start } from "@/store/signInActions";
 import { type Announcement, createStore } from "@/store/store";
@@ -10,11 +11,16 @@ const TABS_CHANNEL = "pet-health.sign-in";
 const routes: RouteObject[] = [
   {
     element: <SignInGate />,
+    errorElement: <PageFailed />,
+    // The gate shows its own waiting page meanwhile.
+    hydrateFallbackElement: <></>,
     children: [
-      ...FEATURES.map(({ path, pages }) => ({
-        path,
-        children: [...pages, { path: "*", element: <Navigate to={path} replace /> }],
-      })),
+      ...FEATURES.flatMap((feature) =>
+        areasOf(feature).map(({ path, pages }) => ({
+          path,
+          children: [...pages, { path: "*", element: <Navigate to={feature.path} replace /> }],
+        })),
+      ),
       // The shell answers every other address with the first page of the person's role.
       { path: "*", element: null },
     ],

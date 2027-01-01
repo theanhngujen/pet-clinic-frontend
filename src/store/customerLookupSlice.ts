@@ -1,4 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { displayPhoneNumber } from "@/utils/phoneNumber";
+import { saveCustomerDetails, savePhoneNumber } from "./customerProfileSlice";
 import type { ApiError } from "@/api/apiError";
 import type { CustomerResponse } from "@/api/generatedTypes";
 
@@ -149,6 +151,27 @@ const customerLookupSlice = createSlice({
         draft.step = { kind: "ready", stillEmpty: true };
       }
     },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(saveCustomerDetails.fulfilled, ({ outcome }, { payload }) => {
+        if (outcome.kind === "match" && outcome.customer.id === payload.id) {
+          outcome.customer = payload;
+        }
+      })
+      .addCase(savePhoneNumber.fulfilled, (state, { payload }) => {
+        if (state.outcome.kind !== "match") {
+          return;
+        }
+        const { customer } = state.outcome;
+        if (customer.id === payload.id) {
+          state.outcome.customer = payload;
+          state.phoneNumber = displayPhoneNumber(payload.phoneNumber);
+        } else if (customer.phoneNumber === payload.phoneNumber) {
+          // The number was taken over from this Customer, who is deleted.
+          state.outcome = { kind: "none" };
+        }
+      });
   },
 });
 

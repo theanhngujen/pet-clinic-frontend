@@ -1,67 +1,36 @@
-import { http, HttpResponse } from "msw";
+import { http, HttpResponse, type HttpHandler } from "msw";
 import type {
-  ClinicResponse,
   CreateCustomerRequest,
   CustomerResponse,
   StaffMemberResponse,
 } from "@/api/generatedTypes";
+import { customerHandlers } from "./customerHandlers";
+import { clinic, customer, type FakeDb, PASSWORD, staff } from "./sampleData";
 
-export const PASSWORD = "mat-khau-thu";
 export const CORRELATION_ID = "61089ce7-8182-469f-b797-22c34365eb3d";
 
-export const clinic: ClinicResponse = {
-  id: "c1",
-  name: "Pet Health Quận 1",
-  address: "1 Lê Lợi",
-  phone: "02838000000",
-  active: true,
-  version: 0,
-};
-
-export const lan = staffMember("lan", "CUSTOMER_SERVICE_STAFF", clinic.id);
-export const minh = staffMember("minh", "CUSTOMER_SERVICE_STAFF", clinic.id);
-export const admin = staffMember("admin", "ADMIN", null);
-export const veterinarian = staffMember("bacsi", "VETERINARIAN", clinic.id);
-
-function staffMember(
-  username: string,
-  role: StaffMemberResponse["role"],
-  clinicId: string | null,
-): StaffMemberResponse {
-  return { id: `id-of-${username}`, username, role, clinicId, active: true, version: 0 };
+/** Where the data stays between two requests. */
+export interface FakeStorage {
+  read: () => FakeDb;
+  write: (db: FakeDb) => void;
+  newId: () => string;
 }
 
-export const hoa = customer("hoa", {
-  name: "Nguyễn Thị Hoa",
-  phoneNumber: "+84912345678",
-  email: "hoa@example.com",
-  address: "12 Nguyễn Huệ",
-});
-export const withoutName = customer("khong-ten", { name: null, phoneNumber: "+84987654321" });
-export const foreigner = customer("foreigner", { name: "Ann", phoneNumber: "+14155552671" });
+type Role = StaffMemberResponse["role"];
 
-export function customer(
-  key: string,
-  details: Pick<CustomerResponse, "name" | "phoneNumber"> & Partial<CustomerResponse>,
-): CustomerResponse {
-  return {
-    id: `id-of-${key}`,
-    email: null,
-    address: null,
-    hasCustomerAccount: false,
-    version: 0,
-    ...details,
-  };
+/** A request of a signed-in person whose role allows it. */
+interface Call {
+  sender: StaffMemberResponse;
+  /** The values in the path, such as the `id`. */
+  params: Record<string, string>;
+  query: URLSearchParams;
+  body: unknown;
+  db: FakeDb;
 }
 
-/** What the API remembers between two requests. */
-export interface FakeData {
-  /** Whose refresh token the browser holds. */
-  signedInAs: StaffMemberResponse | undefined;
-  customers: CustomerResponse[];
-  /** Tells a new Customer from the others. */
-  newKey: () => string;
-}
+export const STAFF: Role[] = ["ADMIN", "VETERINARIAN", "CUSTOMER_SERVICE_STAFF"];
+export const FRONT_DESK: Role[] = ["CUSTOMER_SERVICE_STAFF"];
+export const FRONT_DESK_AND_ADMIN: Role[] = ["ADMIN", "CUSTOMER_SERVICE_STAFF"];
 
 /** The part of the REST API that the app uses, with the refresh cookie of one browser. */
 export class FakeApi {
@@ -72,77 +41,87 @@ export class FakeApi {
   protected readonly accessTokens = new Map<string, StaffMemberResponse>();
   private issued = 0;
 
-  readonly handlers = [
-    http.post("*/api/v1/auth/staff/sign-in", async ({ request }) => {
-      const { username, password } = (await request.json()) as Record<string, string>;
-      const known = [lan, minh, admin, veterinarian].find((one) => one.username === username);
-      if (!known || password !== PASSWORD) {
-        return refuse(401, "invalid-credentials");
-      }
-      this.data.signedInAs = known;
-      return this.issueAccessToken(known);
-    }),
-    http.post("*/api/v1/auth/staff/refresh", () =>
-      this.data.signedInAs
-        ? this.issueAccessToken(this.data.signedInAs)
-        : refuse(401, "invalid-refresh-token"),
-    ),
-    http.post("*/api/v1/auth/staff/sign-out", () => {
-      this.data.signedInAs = undefined;
-      return new HttpResponse(null, { status: 204 });
-    }),
-    http.get("*/api/v1/staff/me", ({ request }) => {
-      const sender = this.senderOf(request);
-      return sender ? HttpResponse.json(sender) : refuse(401, "unauthenticated");
-    }),
-    http.get(`*/api/v1/clinics/${clinic.id}`, ({ request }) =>
-      this.senderOf(request) ? HttpResponse.json(clinic) : refuse(401, "unauthenticated"),
-    ),
-    http.get("*/api/v1/customers", ({ request }) => {
-      if (!this.senderOf(request)) {
-        return refuse(401, "unauthenticated");
-      }
-      const phoneNumber = new URL(request.url).searchParams.get("phoneNumber");
-      this.lookups.push(phoneNumber);
-      const e164 = normalize(phoneNumber ?? "");
-      return e164
-        ? HttpResponse.json(this.data.customers.filter((one) => one.phoneNumber === e164))
-        : refuse(400, "invalid-phone-number");
-    }),
-    http.post("*/api/v1/customers", async ({ request }) => {
-      if (!this.senderOf(request)) {
-        return refuse(401, "unauthenticated");
-      }
-      const save = (await request.json()) as CreateCustomerRequest;
-      this.saves.push(save);
-      const e164 = normalize(save.phoneNumber);
-      if (this.data.customers.some((one) => one.phoneNumber === e164)) {
-        return refuse(409, "duplicate-phone");
-      }
-      return HttpResponse.json(this.create(save), { status: 201 });
-    }),
-    http.get("*/api/v1/customers/:id", ({ request, params }) => {
-      if (!this.senderOf(request)) {
-        return refuse(401, "unauthenticated");
-      }
-      const found = this.data.customers.find(({ id }) => id === params.id);
-      return found ? HttpResponse.json(found) : refuse(404, "customer-not-found");
-    }),
-  ];
+  readonly handlers: HttpHandler[];
 
-  constructor(readonly data: FakeData) {}
+  constructor(readonly storage: FakeStorage) {
+    this.handlers = [
+      ...this.signInHandlers(),
+      this.on("get", `/clinics/${clinic.id}`, STAFF, () => HttpResponse.json(clinic)),
+      ...customerHandlers(this),
+    ];
+  }
+
+  /** Answers a request below `/api/v1` for these roles, and keeps what the answer changed. */
+  on(
+    method: "get" | "post" | "put" | "delete",
+    path: string,
+    roles: Role[],
+    answer: (call: Call) => Response,
+  ): HttpHandler {
+    return http[method](`*/api/v1${path}`, async ({ request, params }) => {
+      const sender = this.senderOf(request);
+      if (!sender) {
+        return refuse(401, "unauthenticated");
+      }
+      if (!roles.includes(sender.role)) {
+        return refuse(403, "access-denied");
+      }
+      const text = await request.text();
+      const db = this.storage.read();
+      const response = answer({
+        sender,
+        params: params as Record<string, string>,
+        query: new URL(request.url).searchParams,
+        body: text === "" ? undefined : JSON.parse(text),
+        db,
+      });
+      this.storage.write(db);
+      return response;
+    });
+  }
 
   create({ name, phoneNumber }: CreateCustomerRequest): CustomerResponse {
-    const created = customer(this.data.newKey(), {
+    const created = customer(this.storage.newId(), {
       name,
       phoneNumber: normalize(phoneNumber) ?? phoneNumber,
     });
-    this.data.customers = [...this.data.customers, created];
+    this.change((db) => db.customers.push(created));
     return created;
+  }
+
+  change(change: (db: FakeDb) => void): void {
+    const db = this.storage.read();
+    change(db);
+    this.storage.write(db);
   }
 
   senderOf(request: Request): StaffMemberResponse | undefined {
     return this.accessTokens.get(request.headers.get("Authorization") ?? "");
+  }
+
+  private signInHandlers(): HttpHandler[] {
+    return [
+      http.post("*/api/v1/auth/staff/sign-in", async ({ request }) => {
+        const { username, password } = (await request.json()) as Record<string, string>;
+        const known = staff.find((one) => one.username === username);
+        if (!known || password !== PASSWORD) {
+          return refuse(401, "invalid-credentials");
+        }
+        this.change((db) => (db.signedInAs = known));
+        return this.issueAccessToken(known);
+      }),
+      http.post("*/api/v1/auth/staff/refresh", () => {
+        const { signedInAs } = this.storage.read();
+        return signedInAs
+          ? this.issueAccessToken(signedInAs)
+          : refuse(401, "invalid-refresh-token");
+      }),
+      http.post("*/api/v1/auth/staff/sign-out", () => {
+        this.change((db) => (db.signedInAs = undefined));
+        return new HttpResponse(null, { status: 204 });
+      }),
+      this.on("get", "/staff/me", STAFF, ({ sender }) => HttpResponse.json(sender)),
+    ];
   }
 
   private issueAccessToken(owner: StaffMemberResponse) {

@@ -2,6 +2,7 @@ import { Button, Form, Input, type InputRef } from "antd";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
+import { useIsShown } from "@/hooks/useIsShown";
 import { save, search } from "@/store/customerLookupActions";
 import { phoneNumberChanged } from "@/store/customerLookupSlice";
 import { useAppDispatch, useAppSelector } from "@/store/store";
@@ -107,16 +108,4 @@ export function CustomerLookupPage() {
       </div>
     </>
   );
-}
-
-/** Tells whether the page is still on screen, for after an answer of the API. */
-function useIsShown(): () => boolean {
-  const shown = useRef(false);
-  useEffect(() => {
-    shown.current = true;
-    return () => {
-      shown.current = false;
-    };
-  }, []);
-  return () => shown.current;
 }

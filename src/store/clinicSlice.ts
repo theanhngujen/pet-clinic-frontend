@@ -1,14 +1,14 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { getClinic } from "@/api/clinics";
 import type { ClinicResponse } from "@/api/generatedTypes";
-import { createLoadThunk, type Loadable, NOT_LOADED, trackLoad } from "./loadable";
+import { createApiThunk, type Loadable, NOT_LOADED, trackLoad } from "./loadable";
 
 /** The Clinic of the signed-in person. It is loaded once for each person who signs in. */
 export interface ClinicState {
   own: Loadable<ClinicResponse>;
 }
 
-export const loadOwnClinic = createLoadThunk(
+export const loadOwnClinic = createApiThunk(
   "clinic/loadOwn",
   getClinic,
   ({ clinic: { own } }) => own.status === "idle" || own.status === "failed",

@@ -1,9 +1,11 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import { msw } from "msw/vite";
 import { defineConfig } from "vitest/config";
 
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
+export default defineConfig(({ mode }) => ({
+  // The service worker that answers with made-up data belongs to `npm run dev:mock` only.
+  plugins: [react(), tailwindcss(), mode === "mock" && msw({ mode: "worker-only" })],
   resolve: { tsconfigPaths: true },
   server: {
     port: 5173,
@@ -16,4 +18,4 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["src/testing/tokens.ts", "src/testing/setup.ts"],
   },
-});
+}));

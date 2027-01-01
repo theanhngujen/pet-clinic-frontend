@@ -23,7 +23,8 @@ src/
 ├── assets/
 │   ├── styles/     # one CSS file for each component of Ant Design that is changed
 │   └── images/
-├── testing/        # the stubbed API and helpers for component tests
+├── mock/           # the stubbed API, also for `npm run dev:mock`
+├── testing/        # helpers for component tests
 ├── App.tsx
 ├── createApp.tsx   # connects the routes, the store and the other tabs
 ├── main.tsx

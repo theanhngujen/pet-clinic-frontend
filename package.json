@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:mock": "vite --mode mock --port 5174",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
     "generate": "node openapi-codegen.ts",

@@ -27,7 +27,7 @@ Versions are those current on 2026-12-26. The lockfile of each client holds the 
 | Vitest, jsdom | 5.1, 29 | Component tests. Later versions of jsdom need a newer Node than 24.13. |
 | React Testing Library, `user-event` | 16.3, 14.6 | Rendering screens and acting on them as an employee does |
 | `@testing-library/jest-dom` | 8.0 | Assertions on what a screen shows |
-| MSW | 3.0 | Stubbing the REST API in Vitest |
+| MSW | 3.0 | Stubbing the REST API in Vitest, and in the browser with `npm run dev:mock` |
 | Playwright | 1.66 | Browser flows, with the REST API stubbed through `page.route` or against a real backend |
 | ESLint, `typescript-eslint`, `eslint-plugin-react-hooks` | 10, 8, 7 | Lint rules, including those that need types |
 | `jiti` | 2.7 | Lets ESLint read its configuration in TypeScript |

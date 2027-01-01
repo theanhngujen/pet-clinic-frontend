@@ -1,7 +1,8 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { displayPhoneNumber } from "@/utils/phoneNumber";
+import { saveCustomerDetails, savePhoneNumber } from "./customerProfileSlice";
 import type { ApiError } from "@/api/apiError";
-import type { CustomerResponse } from "@/api/generatedApi";
-import { personLeft } from "./signInSlice";
+import type { CustomerResponse } from "@/api/generatedTypes";
 
 /** The last lookup and the draft of a new Customer. They stay while the person works, so that they can come back. */
 export interface CustomerLookupState {
@@ -152,7 +153,25 @@ const customerLookupSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    builder.addCase(personLeft, () => initialState);
+    builder
+      .addCase(saveCustomerDetails.fulfilled, ({ outcome }, { payload }) => {
+        if (outcome.kind === "match" && outcome.customer.id === payload.id) {
+          outcome.customer = payload;
+        }
+      })
+      .addCase(savePhoneNumber.fulfilled, (state, { payload }) => {
+        if (state.outcome.kind !== "match") {
+          return;
+        }
+        const { customer } = state.outcome;
+        if (customer.id === payload.id) {
+          state.outcome.customer = payload;
+          state.phoneNumber = displayPhoneNumber(payload.phoneNumber);
+        } else if (customer.phoneNumber === payload.phoneNumber) {
+          // The number was taken over from this Customer, who is deleted.
+          state.outcome = { kind: "none" };
+        }
+      });
   },
 });
 

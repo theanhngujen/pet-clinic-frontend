@@ -1,6 +1,6 @@
 import type { UnknownAction } from "@reduxjs/toolkit";
 import type { ApiError } from "@/api/apiError";
-import { generatedApi, type StaffSignInRequest } from "@/api/generatedApi";
+import type { StaffSignInRequest } from "@/api/generatedTypes";
 import {
   requestRefresh,
   requestSignIn,
@@ -147,6 +147,5 @@ function leave(action: UnknownAction): AppThunk {
   return (dispatch) => {
     dispatch(action);
     dispatch(personLeft());
-    dispatch(generatedApi.util.resetApiState());
   };
 }

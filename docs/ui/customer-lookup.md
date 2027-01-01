@@ -1,6 +1,6 @@
 # Find or Create a Customer at the Front Desk
 
-Customer Service Staff use this React Staff Web flow to find a Customer by phone number, create a record when the number is new and open a read-only Customer profile. Admins use the same lookup and profile but cannot create a Customer. Phone numbers identify Customers across Clinics. The same lookup serves Customers with and without a Customer Account. [Customer identity](../adr/0001-customer-identified-by-phone-number.md)
+Customer Service Staff use this React Staff Web flow to find a Customer by phone number, create a record when the number is new and open the [Customer profile](customer-profile.md). Admins use the same lookup and profile but cannot create a Customer. Phone numbers identify Customers across Clinics. The same lookup serves Customers with and without a Customer Account. [Customer identity](../adr/0001-customer-identified-by-phone-number.md)
 
 ## Wireframes
 
@@ -32,7 +32,7 @@ Họ và tên       [                         ]
 
 Open the form after **Tạo khách hàng** and move focus to **Họ và tên**. Prefill the exact phone value submitted for the empty lookup. **Đổi số** closes the form and focuses the search field with the previous value available to edit. A fresh search is required before creating for the edited value. **Hủy** closes the form and restores the empty result for the completed lookup.
 
-### Read-only Customer profile
+### Customer profile
 
 ```text
 [Về tra cứu]
@@ -44,7 +44,11 @@ Email          [khi có dữ liệu]
 Địa chỉ        [khi có dữ liệu]
 ```
 
+The actions on the profile and the list of Pets are in [Keep the profile of a Customer](customer-profile.md).
+
 Open the same profile from **Mở hồ sơ** or automatically after a successful create. Address the profile by Customer ID and support a direct visit. **Về tra cứu** restores the last search input and result while the app has them in memory, including the result returned by a successful create. When entering a profile directly or reloading without that in-memory context, the action opens a blank lookup.
+
+Below the lookup, **Tìm theo microchip** finds a [Pet](pet-profile.md) by the 15 digits of its Microchip. It is hidden while the create form is open.
 
 The wireframes use Vietnamese copy. The English locale uses equivalent labels and messages. Both locales keep the same actions and states. Associate field errors with their inputs and announce loading and result changes to assistive technology. [Client languages](../adr/0003-react-for-staff-flutter-for-customers.md)
 
@@ -55,7 +59,7 @@ flowchart TD
   Menu["Staff Web menu"] --> Lookup["Customer lookup"]
   Lookup -->|Match| Result["Customer result"]
   Lookup -->|Empty| Empty["No Customer found"]
-  Result -->|Open profile| Profile["Read-only Customer profile"]
+  Result -->|Open profile| Profile["Customer profile"]
   Empty -->|Create Customer| Form["Inline create form"]
   Form -->|Cancel| Empty
   Form -->|Change number| Lookup

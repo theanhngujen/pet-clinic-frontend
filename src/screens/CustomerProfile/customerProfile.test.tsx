@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
-import { http } from "msw";
+import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
+import { arrived, holdAnswers } from "@/testing/answers";
 import {
   admin,
   api,
@@ -57,6 +58,38 @@ describe("The Customer profile", () => {
     const result = screen.getByRole("region", { name: "Kết quả tra cứu" });
     expect(within(result).getByText("Nguyễn Thị Hoa")).toBeVisible();
     expect(api.lookups).toHaveLength(1);
+  });
+
+  it("ignores a late answer for the Customer opened before", async () => {
+    const { released, release } = holdAnswers();
+    api.server.use(
+      http.get(PROFILE, async ({ params }) => {
+        if (params.id !== hoa.id) {
+          return undefined;
+        }
+        await released;
+        return HttpResponse.json(hoa);
+      }),
+    );
+    const { goTo } = openApp(`/customers/${hoa.id}`);
+    expect(await screen.findByText("Đang tải hồ sơ…")).toBeVisible();
+    await goTo(`/customers/${withoutName.id}`);
+    expect(await screen.findByText("0987 654 321")).toBeVisible();
+    release();
+    await arrived();
+
+    expect(screen.getByText("0987 654 321")).toBeVisible();
+    expect(screen.queryByText("Nguyễn Thị Hoa")).not.toBeInTheDocument();
+  });
+
+  it("loads the profile again each time it opens", async () => {
+    const { goTo } = openApp(`/customers/${hoa.id}`);
+    expect(await screen.findByText("Nguyễn Thị Hoa")).toBeVisible();
+    await goTo("/customers");
+    api.customers = [{ ...hoa, name: "Nguyễn Thị Hoa Mai" }];
+    await goTo(`/customers/${hoa.id}`);
+
+    expect(await screen.findByText("Nguyễn Thị Hoa Mai")).toBeVisible();
   });
 
   it("says when there is no such Customer", async () => {

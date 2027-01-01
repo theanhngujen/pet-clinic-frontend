@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import type { StaffSignInRequest } from "../src/api/generatedApi";
+import type { StaffSignInRequest } from "../src/api/generatedTypes";
 import { signInAs } from "../e2e/signInAs";
 import { randomPhoneNumber, test } from "./fixtures";
 
@@ -137,4 +137,36 @@ test("a Veterinarian has no Customers in the menu and is denied its page", async
   await page.goto("/customers");
   await expect(page.getByRole("alert")).toHaveText("Bạn không có quyền truy cập trang Khách hàng.");
   await expect(menuItem(page)).toBeHidden();
+});
+
+test("a Customer gets new details and a new phone number, and is found by it", async ({
+  page,
+  frontDesk,
+  createCustomer,
+}) => {
+  const number = randomPhoneNumber();
+  const newNumber = randomPhoneNumber();
+  await createCustomer(number);
+  await openLookup(page, frontDesk);
+  await lookUp(page, number);
+  await page.getByRole("button", { name: "Mở hồ sơ" }).click();
+  await expect(page.getByText("Khách hàng chưa có thú cưng nào.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Sửa thông tin" }).click();
+  await page.getByLabel("Họ và tên").fill("Phạm Thu Hà");
+  await page.getByLabel("Email").fill("ha@example.com");
+  await page.getByRole("button", { name: "Lưu" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page.getByText("ha@example.com")).toBeVisible();
+
+  await page.getByRole("button", { name: "Đổi số điện thoại" }).click();
+  await page.getByLabel("Số điện thoại mới").fill(newNumber);
+  await page.getByLabel("Số điện thoại mới").press("Enter");
+  await expect(page.getByRole("dialog")).toBeHidden();
+
+  await page.goto("/customers");
+  await lookUp(page, newNumber);
+  await expect(result(page)).toContainText("Phạm Thu Hà");
+  await lookUp(page, number);
+  await expect(page.getByText("Chưa tìm thấy khách hàng với số này.")).toBeVisible();
 });

@@ -2,7 +2,7 @@ import { Alert, Button, Form, Input } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ApiError } from "@/api/apiError";
-import type { StaffSignInRequest } from "@/api/generatedApi";
+import type { StaffSignInRequest } from "@/api/generatedTypes";
 import { ApiErrorAlert } from "@/components/ApiErrorAlert";
 import { Brand } from "@/components/Brand";
 import { LanguageButton } from "@/components/LanguageButton";

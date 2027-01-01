@@ -1,13 +1,14 @@
 import { Alert } from "antd";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
-import { apiErrorOf } from "@/api/apiError";
-import { type CustomerResponse, useCustomerGetQuery } from "@/api/generatedApi";
-import { ApiErrorAlert } from "@/components/ApiErrorAlert";
+import { Loaded } from "@/components/Loaded";
+import { useLoad } from "@/hooks/useLoad";
+import { loadCustomer } from "@/store/customerProfileSlice";
 import { useAppSelector } from "@/store/store";
-import { displayPhoneNumber } from "@/utils/phoneNumber";
+import { ContactDetails } from "./components/ContactDetails";
+import { PetsOfCustomer } from "./components/PetsOfCustomer";
 
-/** What is known of the Customer in the address, to read only. */
+/** What is known of the Customer in the address, and their Pets. */
 export function CustomerProfilePage() {
   const { t } = useTranslation();
   const { id = "" } = useParams();
@@ -15,61 +16,28 @@ export function CustomerProfilePage() {
     ({ customerLookup: { outcome } }) =>
       outcome.kind === "match" && outcome.reason === "created" && outcome.customer.id === id,
   );
+  const [customer, reload] = useLoad(loadCustomer, id, (state) => state.customerProfile.customer);
   return (
     <>
       <Link to="/customers">← {t("profile.back")}</Link>
       <h1 className="mt-3 mb-6 text-3xl font-bold tracking-tight">{t("profile.title")}</h1>
-      <div aria-live="polite" className="grid max-w-2xl gap-5">
+      <div aria-live="polite" className="grid max-w-4xl gap-5">
         {isNew && <Alert type="success" showIcon title={t("createCustomer.created")} />}
-        <Profile key={id} id={id} />
+        <Loaded
+          loaded={customer}
+          loading={t("profile.loading")}
+          failed={t("profile.failed")}
+          missing={<p>{t("profile.missing")}</p>}
+          onRetry={reload}
+        >
+          {(found) => (
+            <>
+              <ContactDetails customer={found} onOutdated={reload} />
+              <PetsOfCustomer customerId={found.id} />
+            </>
+          )}
+        </Loaded>
       </div>
-    </>
-  );
-}
-
-function Profile({ id }: { id: string }) {
-  const { t } = useTranslation();
-  const {
-    data: customer,
-    error,
-    isFetching,
-    refetch,
-  } = useCustomerGetQuery({ id }, { refetchOnMountOrArgChange: true });
-  // An earlier answer is shown while it is read again, but not once that failed.
-  if (customer && !error) {
-    return <Details customer={customer} />;
-  }
-  if (isFetching || !error) {
-    return <p className="text-muted">{t("profile.loading")}</p>;
-  }
-  const refusal = apiErrorOf(error);
-  // An address with something else than an id has no Customer either.
-  if (refusal.status === 404 || refusal.status === 400) {
-    return <p>{t("profile.missing")}</p>;
-  }
-  return (
-    <ApiErrorAlert message={t("profile.failed")} error={refusal} onRetry={() => void refetch()} />
-  );
-}
-
-function Details({ customer }: { customer: CustomerResponse }) {
-  const { t } = useTranslation();
-  const { name, phoneNumber, email, address } = customer;
-  return (
-    <dl className="grid gap-x-6 gap-y-4 rounded-lg border border-line bg-white p-5 sm:grid-cols-[9rem_minmax(0,1fr)]">
-      <Detail label={t("customers.name")} value={name ?? t("customers.noName")} />
-      <Detail label={t("customers.phoneNumber")} value={displayPhoneNumber(phoneNumber)} />
-      {email && <Detail label={t("customers.email")} value={email} />}
-      {address && <Detail label={t("customers.address")} value={address} />}
-    </dl>
-  );
-}
-
-function Detail({ label, value }: { label: string; value: string }) {
-  return (
-    <>
-      <dt className="text-muted">{label}</dt>
-      <dd className="font-medium break-words">{value}</dd>
     </>
   );
 }

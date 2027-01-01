@@ -1,6 +1,6 @@
 # Staff web app
 
-The React app for Admins, Veterinarians and Customer Service Staff. It has [sign-in and the application shell](docs/ui/staff-sign-in.md) and [Customer lookup](docs/ui/customer-lookup.md). The [tech stack](docs/tech-stack.md) lists its libraries, and the [documentation](docs/README.md) the decisions behind it.
+The React app for Admins, Veterinarians and Customer Service Staff. The [UI specifications](docs/ui/README.md) describe what each role can do with it. The [tech stack](docs/tech-stack.md) lists its libraries, and the [documentation](docs/README.md) the decisions behind it.
 
 ## Run locally
 
@@ -13,6 +13,18 @@ npm run dev
 
 Open <http://localhost:5173>. The development server passes `/api` on to the backend. Set `PHSMS_API_URL` when the backend listens elsewhere. On its first start the backend creates an Admin from the settings in its `.env`.
 
+For bank transfers, set `PHSMS_PAYOS_RETURN_URL` of the backend to the page `/payment-return` of this app, such as <http://localhost:5173/payment-return>. PayOS leads the Customer there from its checkout page.
+
+### With something to work with
+
+A new backend has no Clinic, staff or Services. This command creates them through the API, on this computer only, and prints the passwords of the staff it creates. It needs the settings of the [flows against a real backend](#against-a-real-backend). What is already there stays as it is, so you can repeat it.
+
+```sh
+npm run seed:backend
+```
+
+Then sign in as `letan.quan1`, who works at the front desk, or as the Veterinarian `bacsi.quan1`.
+
 ### Without a backend
 
 `npm run dev:mock` opens the app on <http://localhost:5174> with made-up data, to try the screens and their flow. The browser answers the requests to the API itself and keeps the data until you open <http://localhost:5174/?reset>.
@@ -24,6 +36,8 @@ Sign in with the password `mat-khau-thu` as one of these people:
 | `lan`, `minh` | Customer Service Staff                |
 | `admin`       | Admin, who cannot create a Customer   |
 | `bacsi`       | Veterinarian, who has no features yet |
+
+A bank transfer counts as paid about 8 seconds after its QR code appeared.
 
 These phone numbers show the states of Customer lookup. Any other valid number has no Customer yet. The last four cause their trouble once after each page load.
 
@@ -63,11 +77,11 @@ As this Admin, the command creates its own Clinics and staff through the API, wi
 
 The [folder structure](docs/folder-structure.md) says where each kind of file goes.
 
-To add a feature to the menu, add it to `FEATURES` in `src/route/features.tsx` with its pages and the roles that may see them. State that a feature keeps between its pages belongs in a slice of the store that empties itself on `personLeft`, so that the next person at the computer does not see it.
+To add a feature to the menu, add it to `FEATURES` in `src/route/features.tsx` with its pages and the roles that may see them. State that a feature keeps between its pages belongs in a slice of the store, which empties them all when the person leaves, so that the next person at the computer does not see it.
 
 ## Update the contract
 
-With the target backend running, save its OpenAPI document and generate the client again. Commit both, and copy `GLOSSARY.md` from the backend in the same change.
+With the target backend running, save its OpenAPI document and generate the types again. Commit both, and copy `GLOSSARY.md` from the backend in the same change.
 
 ```sh
 curl -s http://localhost:8080/v3/api-docs | npx prettier --parser json-stringify > contracts/openapi.json

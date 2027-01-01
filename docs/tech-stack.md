@@ -15,8 +15,8 @@ Versions are those current on 2026-12-26. The lockfile of each client holds the 
 | `@ant-design/cssinjs` | 2.1 | Puts the styles of Ant Design in a layer below the CSS of the app. Keep it on the version Ant Design depends on. |
 | Tailwind CSS, `@tailwindcss/vite` | 4.3 | Design tokens, spacing, grids and responsive layouts |
 | React Router | 8.5 | Navigation. It needs Node 22.22 or later. |
-| Redux Toolkit, React Redux | 2.17, 9.3 | API access and cache through RTK Query |
-| `@rtk-query/codegen-openapi` | 2.2 | Types, endpoints and hooks generated from `contracts/openapi.json` |
+| axios | 1.23 | Requests to the REST API, with interceptors for the Sign-In |
+| Redux Toolkit, React Redux | 2.17, 9.3 | What the API answered and what a person is working on, in slices |
 | i18next, `react-i18next` | 27.2, 18.0 | Vietnamese and English |
 | `libphonenumber-js` | 1.13 | Showing phone numbers, from its `min` build |
 | Day.js | 1.11 | Dates and times, the library Ant Design uses too |
@@ -30,10 +30,9 @@ Versions are those current on 2026-12-26. The lockfile of each client holds the 
 | MSW | 3.0 | Stubbing the REST API in Vitest, and in the browser with `npm run dev:mock` |
 | Playwright | 1.66 | Browser flows, with the REST API stubbed through `page.route` or against a real backend |
 | ESLint, `typescript-eslint`, `eslint-plugin-react-hooks` | 10, 8, 7 | Lint rules, including those that need types |
+| `openapi-typescript` | 7.13 | Types generated from `contracts/openapi.json`. It names TypeScript 5 as its peer, so `package.json` overrides that. It gets no more updates, and runs on the contract of this project only. |
 | `jiti` | 2.7 | Lets ESLint read its configuration in TypeScript |
 | Prettier | 3.10 | Formatting |
-
-Day.js is installed with the first screen that shows a date.
 
 ### Rules of use
 
@@ -41,7 +40,6 @@ Day.js is installed with the first screen that shows a date.
 - **Look of one component.** Change it in a CSS file of its own in `src/assets/styles`, such as `button.css` or `card.css`. These files win over Ant Design without `!important`.
 - **Forms.** Use the Form of Ant Design. Show a field error of the API on its field with `setFields`.
 - **Dates and times.** Show every moment in Vietnamese time (`Asia/Ho_Chi_Minh`), whatever the time zone of the computer. A field of the format `date-time-local`, such as the start of an Appointment, has no offset and is already in that time, so show it unchanged and send it without one.
-- **Failed requests.** After a failure, RTK Query still holds the data of an earlier answer. Check for the error before using the data.
 - **Bank transfers.** While the QR code of a Payment Link is on screen, read the Invoice again every 3 seconds. The backend cannot push a change to the web.
 - **Size of the bundle.** Load each feature of the menu when it is opened, with the `lazy` routes of React Router. This starts with the feature after Customer lookup.
 - **Errors.** Show the `X-Correlation-Id` of a failed request, so that support can find it in the logs of the backend.
@@ -58,7 +56,7 @@ Dependabot opens a pull request at once for a security fix, and one a month for 
 
 | Not used | Reason |
 | --- | --- |
-| `openapi-typescript` | It generates types only, so 127 operations would need endpoints written by hand. It accepts TypeScript 5 only. |
+| RTK Query | It hides the path of a request in a library and in generated code, see [ADR 0004](adr/0004-rest-api-boundary.md#contract). |
 | Biome, Oxlint | Both would allow TypeScript 7 now. Oxlint covers all but two of the 61 rules of `typescript-eslint` that need types. The gain is speed, and the type check and the linter take seconds here. |
 | TanStack Query, Zustand | One Redux store drops the Sign-In, the answers of the API and the drafts together when another person signs in. |
 | Sass | CSS has variables and nesting itself, and Tailwind 4 is not designed to be used with Sass. |

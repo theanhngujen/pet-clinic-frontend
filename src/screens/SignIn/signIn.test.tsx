@@ -1,12 +1,17 @@
 import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
-import { generatedApi } from "@/api/generatedApi";
+import { apiErrorOf } from "@/api/apiError";
+import { getClinic } from "@/api/clinics";
+import { createCustomer, getCustomer } from "@/api/customers";
+import { rootReducer } from "@/store/store";
+import { arrived, holdAnswers } from "@/testing/answers";
 import {
   admin,
   api,
   clinic,
   CORRELATION_ID,
+  hoa,
   lan,
   minh,
   PASSWORD,
@@ -79,6 +84,20 @@ describe("Signing in", () => {
     expect(screen.getByLabelText("Mật khẩu")).toHaveValue(PASSWORD);
   });
 
+  it("keeps the password out of every Redux action", async () => {
+    const { user, store } = openApp();
+    const actions: unknown[] = [];
+    store.replaceReducer((state, action) => {
+      actions.push(action);
+      return rootReducer(state, action);
+    });
+    await signInAs(user, lan.username);
+    await customersPageWithClinic();
+
+    expect(JSON.stringify(actions)).toContain("access-token");
+    expect(JSON.stringify(actions)).not.toContain(PASSWORD);
+  });
+
   it("asks for both fields before it sends anything", async () => {
     const { user } = openApp();
     await signInForm();
@@ -125,43 +144,45 @@ describe("Staying signed in", () => {
 
   it("refreshes once for requests that fail together, and sends them again", async () => {
     api.signedInAs = lan;
-    const { store } = openApp();
+    const { http: signedIn } = openApp();
     await customersPageWithClinic();
     const refreshes = api.countOf(REFRESH);
     api.expireAccessTokens();
 
     const answers = await Promise.all([
-      store.dispatch(readClinicAgain()),
-      store.dispatch(generatedApi.endpoints.currentStaffMemberGet.initiate()),
+      getClinic(signedIn, clinic.id),
+      getCustomer(signedIn, hoa.id),
     ]);
-    expect(answers.map(({ data }) => data)).toEqual([clinic, lan]);
+    expect(answers).toEqual([clinic, hoa]);
     expect(api.countOf(REFRESH)).toBe(refreshes + 1);
     expect(await customersPage()).toBeVisible();
   });
 
   it("stays signed in when the refresh fails on the connection", async () => {
     api.signedInAs = lan;
-    const { store } = openApp();
+    const { http: signedIn } = openApp();
     await customersPage();
     api.expireAccessTokens();
     api.server.use(http.post("*/auth/staff/refresh", () => HttpResponse.error()));
 
-    const { error } = await store.dispatch(readClinicAgain());
-    expect(error).toMatchObject({ status: null, code: null });
+    expect(await failureOf(getClinic(signedIn, clinic.id))).toMatchObject({
+      status: null,
+      code: null,
+    });
     expect(await customersPage()).toBeVisible();
   });
 
   it("asks to sign in when the Sign-In has ended, and then opens the same page", async () => {
     api.signedInAs = lan;
-    const { user, store, address } = openApp("/customers");
+    const { user, store, http: signedIn, address } = openApp("/customers");
     await customersPageWithClinic();
     api.signedInAs = undefined;
     api.expireAccessTokens();
-    void store.dispatch(readClinicAgain());
+    void failureOf(getClinic(signedIn, clinic.id));
 
     expect(await screen.findByText("Phiên đăng nhập đã hết hạn.")).toBeVisible();
     expect(screen.queryByText("lan")).not.toBeInTheDocument();
-    expect(store.getState().api.queries).toEqual({});
+    expect(JSON.stringify(store.getState())).not.toMatch(/Quận 1|access-token/);
     await signInAs(user, minh.username);
     await customersPage();
     expect(address()).toBe("/customers");
@@ -170,7 +191,7 @@ describe("Staying signed in", () => {
 
   it("does not repeat a request under the name of someone who signed in meanwhile", async () => {
     api.signedInAs = lan;
-    const { store } = openApp();
+    const { http: signedIn } = openApp();
     await customersPage();
     const senders: (string | undefined)[] = [];
     api.server.use(
@@ -183,12 +204,8 @@ describe("Staying signed in", () => {
     api.expireAccessTokens();
     api.signedInAs = minh;
 
-    const { error } = await store.dispatch(
-      generatedApi.endpoints.customerCreate.initiate({
-        createCustomerRequest: { name: "Khách thử", phoneNumber: "0900000001" },
-      }),
-    );
-    expect(error).toBeDefined();
+    const newCustomer = { name: "Khách thử", phoneNumber: "0900000001" };
+    expect(await failureOf(createCustomer(signedIn, newCustomer))).toMatchObject({ status: 401 });
     expect(senders).toEqual([undefined]);
     await seeInHeader("minh");
   });
@@ -207,6 +224,30 @@ describe("Switching user", () => {
     expect(address()).toBe("/");
     expect(api.signedInAs).toBeUndefined();
     expect(JSON.stringify(store.getState())).not.toMatch(/Quận 1|lan|access-token/);
+  });
+
+  it("drops an answer to the earlier person that arrives after someone else signed in", async () => {
+    api.signedInAs = lan;
+    const { released, release } = holdAnswers();
+    api.server.use(
+      http.get(
+        "*/api/v1/customers/:id",
+        async () => {
+          await released;
+          return HttpResponse.json(hoa);
+        },
+        { once: true },
+      ),
+    );
+    const { user, store } = openApp(`/customers/${hoa.id}`);
+    await screen.findByText("Đang tải hồ sơ…");
+    await user.click(screen.getByRole("button", SWITCH_USER));
+    await signInAs(user, minh.username);
+    await seeInHeader("minh");
+    release();
+    await arrived();
+
+    expect(JSON.stringify(store.getState())).not.toContain("Nguyễn Thị Hoa");
   });
 
   it("says that the sign-out failed instead of showing the form", async () => {
@@ -239,9 +280,11 @@ describe("Language", () => {
   });
 });
 
-function readClinicAgain() {
-  return generatedApi.endpoints.clinicGet.initiate(
-    { id: clinic.id },
-    { forceRefetch: true, subscribe: false },
-  );
+async function failureOf(request: Promise<unknown>) {
+  try {
+    await request;
+  } catch (failure) {
+    return apiErrorOf(failure);
+  }
+  throw new Error("The request was expected to fail");
 }

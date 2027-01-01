@@ -1,5 +1,3 @@
-import type { SerializedError } from "@reduxjs/toolkit";
-
 /** Why a request to the API failed. */
 export interface ApiError {
   /** The HTTP status, or null when no answer arrived. */
@@ -12,25 +10,38 @@ export interface ApiError {
   invalidFields: string[];
 }
 
-/** How long to wait for an answer. After that nobody knows whether the API applied the request. */
-export const TIMEOUT_MS = 30_000;
+/** What a request rejects with. It holds nothing of the request, whose headers and body may be secret. */
+export class RequestFailed extends Error {
+  constructor(readonly reason: ApiError) {
+    super("The request to the API failed");
+  }
+}
+
+const NO_ANSWER: ApiError = { status: null, code: null, correlationId: null, invalidFields: [] };
 
 /** @param response the refusal, or undefined when no answer arrived. */
-export function toApiError(response: Response | undefined, body: unknown): ApiError {
+export function toApiError(
+  response: { status: number; headers: Record<string, unknown> } | undefined,
+  body: unknown,
+): ApiError {
+  if (!response) {
+    return NO_ANSWER;
+  }
   const problem = typeof body === "object" && body !== null ? (body as Problem) : {};
+  const correlationId = response.headers["x-correlation-id"];
   return {
-    status: response?.status ?? null,
+    status: response.status,
     code: typeof problem.code === "string" ? problem.code : null,
-    correlationId: response?.headers.get("X-Correlation-Id") ?? null,
+    correlationId: typeof correlationId === "string" ? correlationId : null,
     invalidFields: Array.isArray(problem.errors)
       ? problem.errors.map(({ field }: { field: string }) => field)
       : [],
   };
 }
 
-/** Why a request of the generated API failed, also when it was cancelled before an answer arrived. */
-export function apiErrorOf(error: ApiError | SerializedError): ApiError {
-  return "status" in error ? error : toApiError(undefined, undefined);
+/** Why the request failed that rejected with this. */
+export function apiErrorOf(failure: unknown): ApiError {
+  return failure instanceof RequestFailed ? failure.reason : NO_ANSWER;
 }
 
 /** The problem details of the API, which the contract does not describe. */

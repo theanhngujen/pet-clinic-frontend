@@ -21,6 +21,9 @@ export const theme: ThemeConfig = {
   token: {
     colorPrimary: token("--color-primary"),
     colorInfo: token("--color-primary"),
+    // What Ant Design computes from a dark primary color is too dark to read text on.
+    colorInfoBg: token("--color-canvas"),
+    colorInfoBorder: token("--color-line"),
     colorLink: token("--color-primary"),
     colorTextBase: token("--color-ink"),
     colorBgLayout: token("--color-canvas"),
@@ -30,6 +33,11 @@ export const theme: ThemeConfig = {
     fontSize: pixels("--text-control"),
   },
   components: {
+    Segmented: {
+      // The default is the color of the page behind it.
+      trackBg: token("--color-line"),
+      itemColor: token("--color-ink"),
+    },
     Menu: {
       darkItemBg: "transparent",
       darkItemColor: token("--color-rail-text"),

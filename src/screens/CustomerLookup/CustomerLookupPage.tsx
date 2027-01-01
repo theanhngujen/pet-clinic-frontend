@@ -2,12 +2,14 @@ import { Button, Form, Input, type InputRef } from "antd";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
+import { useIsShown } from "@/hooks/useIsShown";
 import { save, search } from "@/store/customerLookupActions";
 import { phoneNumberChanged } from "@/store/customerLookupSlice";
 import { useAppDispatch, useAppSelector } from "@/store/store";
 import { MAX_PHONE_NUMBER_LENGTH } from "@/utils/phoneNumber";
 import { CreateCustomerForm } from "./components/CreateCustomerForm";
 import { LookupResult } from "./components/LookupResult";
+import { MicrochipSearch } from "./components/MicrochipSearch";
 
 /** Finds a Customer of any Clinic by phone number, and creates one when nobody has the number yet. */
 export function CustomerLookupPage() {
@@ -105,18 +107,7 @@ export function CustomerLookupPage() {
           />
         )}
       </div>
+      {!draft && <MicrochipSearch />}
     </>
   );
-}
-
-/** Tells whether the page is still on screen, for after an answer of the API. */
-function useIsShown(): () => boolean {
-  const shown = useRef(false);
-  useEffect(() => {
-    shown.current = true;
-    return () => {
-      shown.current = false;
-    };
-  }, []);
-  return () => shown.current;
 }

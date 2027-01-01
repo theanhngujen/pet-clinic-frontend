@@ -2,6 +2,7 @@ import { Button, Table, Tag } from "antd";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import type { ClinicAppointmentResponse } from "@/api/generatedTypes";
+import { StartVisitButton } from "@/components/StartVisitButton";
 import { displayTimeOfDay } from "@/utils/dates";
 
 export interface Action {
@@ -13,6 +14,7 @@ interface Props {
   /** Earliest first. */
   appointments: ClinicAppointmentResponse[];
   onAction: (action: Action) => void;
+  onOutdated: () => void;
 }
 
 const COLOR = {
@@ -24,7 +26,7 @@ const COLOR = {
 } as const;
 
 /** The Appointments of one day by Time Slot. */
-export function AppointmentTable({ appointments, onAction }: Props) {
+export function AppointmentTable({ appointments, onAction, onOutdated }: Props) {
   const { t } = useTranslation();
   /** The time stands once for all Appointments of its Time Slot. */
   const rowsOfTimeSlot = (index: number) => {
@@ -79,6 +81,18 @@ export function AppointmentTable({ appointments, onAction }: Props) {
               pet: appointment.petName,
               time: displayTimeOfDay(appointment.startsAt),
             };
+            if (appointment.state === "NO_SHOW") {
+              // The Pet may still come, which is then a Visit without an Appointment.
+              return (
+                <div className="flex justify-end">
+                  <StartVisitButton
+                    pet={{ id: appointment.petId, name: appointment.petName }}
+                    namesPet
+                    onOutdated={onOutdated}
+                  />
+                </div>
+              );
+            }
             return (
               appointment.state === "BOOKED" && (
                 <div className="flex justify-end gap-2">

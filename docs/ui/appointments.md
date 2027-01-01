@@ -12,7 +12,7 @@ Lịch hẹn                                          [Đặt lịch cho khách]
 
 Giờ    Thú cưng  Khách hàng  Nhóm dịch vụ  Ghi chú  Trạng thái
 09:00  [Tên]     [Tên]       [Tên]         [...]    Đã đặt     [Tiếp nhận]  [Hủy lịch]
-       [Tên]     [Tên]       [Tên]                  Không đến
+       [Tên]     [Tên]       [Tên]                  Không đến  [Bắt đầu lượt khám]
 10:30  [Tên]     [Tên]       [Tên]                  Đã hủy
                                                     Lý do: [...]
 ```
@@ -50,7 +50,7 @@ The dialogs follow the states in [Keep the profile of a Customer](customer-profi
 | Time Slot gone | After `slot-full` or `time-slot-not-offered` the Time Slots load again, the choice is emptied and the rest of the draft stays. |
 | Uncertain booking | A booking must not be sent twice, so the dialog offers **Kiểm tra lại** instead. It looks for the Appointment on its day. If it is there, the booking is done. If not, the draft can be sent again. If the check fails, it can be repeated. |
 | Changed by someone else | After `appointment-not-booked`, closing the dialog loads the day again. |
-| No-Show | The name of the Pet leads to its profile, where a walk-in starts. |
+| No-Show | The Pet may still come. **Bắt đầu lượt khám** then starts a [Visit](visits.md) without an Appointment. |
 
 The page does not refresh by itself. **Tải lại** does.
 
@@ -73,5 +73,5 @@ The page does not refresh by itself. **Tải lại** does.
 4. `slot-full` and `time-slot-not-offered` load the Time Slots again and keep the draft. `pet-already-booked` is explained.
 5. When the answer to a booking is lost, the app checks the day before it offers to book again.
 6. Cancelling needs a reason of at most 500 characters, and the dialog says that the Customer does not see it.
-7. Checking in asks for a Veterinarian of the Clinic and starts the Visit.
-8. Only a Booked Appointment offers these actions.
+7. Checking in asks for a Veterinarian of the Clinic, starts the Visit and opens it.
+8. Only a Booked Appointment can be cancelled or checked in. A No-Show can start a Visit without an Appointment.

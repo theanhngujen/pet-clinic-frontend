@@ -33,6 +33,11 @@ export const theme: ThemeConfig = {
     fontSize: pixels("--text-control"),
   },
   components: {
+    Segmented: {
+      // The default is the color of the page behind it.
+      trackBg: token("--color-line"),
+      itemColor: token("--color-ink"),
+    },
     Menu: {
       darkItemBg: "transparent",
       darkItemColor: token("--color-rail-text"),

@@ -28,4 +28,13 @@
     background: var(--color-canvas);
     color: var(--color-ink);
   }
+
+  /* Tailwind gives links the color of the text around them. */
+  main a {
+    color: var(--color-primary);
+  }
+
+  main a:hover {
+    text-decoration: underline;
+  }
 }

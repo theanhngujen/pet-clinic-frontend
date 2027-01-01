@@ -7,6 +7,7 @@ import type {
 import { appointmentHandlers } from "./appointmentHandlers";
 import { customerHandlers } from "./customerHandlers";
 import { petHandlers } from "./petHandlers";
+import { visitHandlers } from "./visitHandlers";
 import { clinic, customer, type FakeDb, PASSWORD, staff } from "./sampleData";
 
 export const CORRELATION_ID = "61089ce7-8182-469f-b797-22c34365eb3d";
@@ -52,6 +53,7 @@ export class FakeApi {
       ...customerHandlers(this),
       ...petHandlers(this),
       ...appointmentHandlers(this),
+      ...visitHandlers(this),
     ];
   }
 

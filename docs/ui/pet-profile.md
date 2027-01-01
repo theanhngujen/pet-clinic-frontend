@@ -11,7 +11,7 @@ Customer Service Staff add a Pet to a Customer and keep its details, photo and M
 
 Hồ sơ thú cưng
 
-[Tên]                          [Đã mất | Không còn nuôi]  [Sửa thông tin]
+[Tên]                          [Đã mất | Không còn nuôi]  [Bắt đầu lượt khám]  [Đặt lịch]  [Sửa thông tin]
 [Ảnh hoặc Chưa có ảnh]   Loài        [Chó | Mèo]
 [Thêm ảnh | Đổi ảnh]     Giống       [Giống hoặc Chưa rõ]
                          Giới tính   [Đực | Cái | Chưa rõ]

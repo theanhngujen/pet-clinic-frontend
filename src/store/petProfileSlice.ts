@@ -18,7 +18,15 @@ import {
   markNoLongerOwned,
   recordMicrochip,
 } from "@/api/pets";
-import { createApiThunk, type Loadable, NOT_LOADED, replaced, trackLoad } from "./loadable";
+import {
+  createApiThunk,
+  type Loadable,
+  NOT_LOADED,
+  replaced,
+  replacedIn,
+  trackLoad,
+} from "./loadable";
+import { saveCompletion, saveWeight } from "./visitsSlice";
 
 export interface PetProfileState {
   pet: Loadable<PetResponse>;
@@ -63,6 +71,11 @@ const petProfileSlice = createSlice({
     ]) {
       builder.addCase(fulfilled, (state, { payload }) => {
         state.pet = replaced(state.pet, payload);
+      });
+    }
+    for (const { fulfilled } of [saveWeight, saveCompletion]) {
+      builder.addCase(fulfilled, (state, { payload }) => {
+        state.visits = replacedIn(state.visits, payload);
       });
     }
     trackLoad(builder, loadPet, "pet");

@@ -1,8 +1,9 @@
 import { Alert, Button, Form, Modal } from "antd";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ApiError } from "@/api/apiError";
 import { useChange } from "@/hooks/useChange";
+import { useFocusReturn } from "@/hooks/useFocusReturn";
 import { isExplained, type RefusalCode, useRefusal } from "@/hooks/useRefusal";
 import type { StartRequest } from "@/store/loadable";
 import { ApiErrorAlert } from "./ApiErrorAlert";
@@ -217,17 +218,4 @@ function failureOf({ status, code }: ApiError): Failure {
   return isExplained(code) || (status !== null && status >= 400 && status < 500)
     ? "refused"
     : "unknown";
-}
-
-/** Gives the focus back to the control that opened the dialog, unless something else took it. */
-function useFocusReturn(): void {
-  const [opener] = useState(() => document.activeElement);
-  useEffect(
-    () => () => {
-      if (document.activeElement === document.body && opener instanceof HTMLElement) {
-        opener.focus();
-      }
-    },
-    [opener],
-  );
 }

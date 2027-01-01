@@ -2,11 +2,14 @@ import { delay, http, HttpResponse } from "msw";
 import { setupWorker } from "msw/browser";
 import type { CreateCustomerRequest } from "@/api/generatedTypes";
 import { FakeApi, type FakeStorage, normalize, refuse } from "./fakeApi";
+import { pay } from "./invoiceHandlers";
 import { type FakeDb, sampleDb } from "./sampleData";
 
 const STORAGE_KEY = "pet-health.mock-data";
 /** Long enough to see what a screen shows while it waits. */
 const ANSWER_AFTER_MS = 500;
+/** Long enough to see the QR code of a transfer before the bank confirms it. */
+const TRANSFERRED_AFTER_MS = 8_000;
 
 /** Phone numbers that lead to the states a working API hardly ever shows. The README lists them. */
 const LOOKUP_FAILS = "+84900000001";
@@ -37,9 +40,25 @@ export async function startMockApi(): Promise<void> {
     // Answers nothing itself, so the next handler that matches does.
     http.all("*/api/*", () => delay(ANSWER_AFTER_MS)),
     ...troubles(api),
+    http.get("*/api/v1/visits/:id/invoice", () => {
+      confirmTransfers(api);
+    }),
     ...api.handlers,
   );
   await worker.start({ quiet: true });
+}
+
+/** Stands in for the Customers, who pay every Payment Link after a while. */
+function confirmTransfers(api: FakeApi): void {
+  const before = new Date(Date.now() - TRANSFERRED_AFTER_MS).toISOString();
+  api.change((db) => {
+    for (const invoice of db.invoices) {
+      const requestedAt = db.paymentLinks[invoice.id];
+      if (requestedAt && requestedAt < before) {
+        pay(db, invoice, "BANK_TRANSFER");
+      }
+    }
+  });
 }
 
 /** Each trouble happens once after a page load, so that trying again shows the way out of it. */

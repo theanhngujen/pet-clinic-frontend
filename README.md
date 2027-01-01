@@ -13,6 +13,8 @@ npm run dev
 
 Open <http://localhost:5173>. The development server passes `/api` on to the backend. Set `PHSMS_API_URL` when the backend listens elsewhere. On its first start the backend creates an Admin from the settings in its `.env`.
 
+For bank transfers, set `PHSMS_PAYOS_RETURN_URL` of the backend to the page `/payment-return` of this app, such as <http://localhost:5173/payment-return>. PayOS leads the Customer there from its checkout page.
+
 ### With something to work with
 
 A new backend has no Clinic, staff or Services. This command creates them through the API, on this computer only, and prints the passwords of the staff it creates. It needs the settings of the [flows against a real backend](#against-a-real-backend). What is already there stays as it is, so you can repeat it.
@@ -34,6 +36,8 @@ Sign in with the password `mat-khau-thu` as one of these people:
 | `lan`, `minh` | Customer Service Staff                |
 | `admin`       | Admin, who cannot create a Customer   |
 | `bacsi`       | Veterinarian, who has no features yet |
+
+A bank transfer counts as paid about 8 seconds after its QR code appeared.
 
 These phone numbers show the states of Customer lookup. Any other valid number has no Customer yet. The last four cause their trouble once after each page load.
 

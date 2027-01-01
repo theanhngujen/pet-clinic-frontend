@@ -1,14 +1,19 @@
-import { type createBrowserRouter, Navigate, type RouteObject } from "react-router";
+import { type createBrowserRouter, matchPath, Navigate, type RouteObject } from "react-router";
 import { createSignedInHttp } from "@/api/http";
 import { PageFailed } from "@/layout/PageFailed";
 import { areasOf, FEATURES, maySee } from "@/route/features";
 import { SignInGate } from "@/route/SignInGate";
+import { PaymentReturnPage } from "@/screens/PaymentReturn/PaymentReturnPage";
 import { followSignIn, followSignOut, refreshSignIn, start } from "@/store/signInActions";
 import { type Announcement, createStore } from "@/store/store";
 
 const TABS_CHANNEL = "pet-health.sign-in";
 
+/** Where PayOS leads a Customer after its checkout page. They have no Sign-In here. */
+const PAYMENT_RETURN = "/payment-return";
+
 const routes: RouteObject[] = [
+  { path: PAYMENT_RETURN, element: <PaymentReturnPage /> },
   {
     element: <SignInGate />,
     errorElement: <PageFailed />,
@@ -50,14 +55,17 @@ export function createApp(
       tabs.postMessage(announcement);
     },
   });
-  tabs.onmessage = ({ data }: MessageEvent<Announcement>) => {
-    if (data === "signed-in") {
-      void store.dispatch(followSignIn());
-    } else {
-      store.dispatch(followSignOut());
-    }
-  };
-  void store.dispatch(start());
+  // The public page belongs to nobody, so it stays as it is whoever signs in or out on this browser.
+  if (!matchPath(PAYMENT_RETURN, router.state.location.pathname)) {
+    tabs.onmessage = ({ data }: MessageEvent<Announcement>) => {
+      if (data === "signed-in") {
+        void store.dispatch(followSignIn());
+      } else {
+        store.dispatch(followSignOut());
+      }
+    };
+    void store.dispatch(start());
+  }
   return {
     router,
     store,

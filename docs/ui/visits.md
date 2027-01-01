@@ -56,7 +56,7 @@ The dialogs follow the states in [Keep the profile of a Customer](customer-profi
 | Anesthesia needed | After `anesthesia-consent-missing` the dialog explains that this version cannot record the consent yet. |
 | Uncertain start or Service | Neither must be sent twice, so the dialog offers **Kiểm tra lại**. It looks for an open Visit of the Pet like the one asked for, or for a Service that was not there before. |
 | Surgery not finished | The Visit stays open, and the dialog says what is missing. |
-| Completed | The page offers no changes. |
+| Completed | The page offers no changes and leads to the [Invoice](invoices.md), which also opens right after completing. |
 | Visit of another Clinic | It can be read without its Services, which the API keeps from other Clinics. |
 | No such Visit | The page says so. |
 
@@ -82,4 +82,5 @@ The Internal Note of the Veterinarian is not shown. The page does not refresh by
 5. A Service added by hand can be removed. One that came with another record says why it cannot.
 6. When the answer to a start or to a new Service is lost, the app checks before it offers to send it again.
 7. Completing needs a weight, asks for confirmation and says that it cannot be undone.
-8. A completed Visit and a Visit of another Clinic offer no changes.
+8. A completed Visit leads to its Invoice.
+9. A completed Visit and a Visit of another Clinic offer no changes.

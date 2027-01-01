@@ -4,14 +4,20 @@ import type {
   ClinicResponse,
   CreateClinicRequest,
   CreateCustomerRequest,
+  CreateMedicineRequest,
   CreateServiceRequest,
   CreateStaffMemberRequest,
+  CustomerResponse,
+  MedicineResponse,
   OpeningHoursDay,
+  PetResponse,
   ServiceCategoryResponse,
   ServiceResponse,
   SlotCapacitiesResponse,
   StaffMemberResponse,
   StaffSignInRequest,
+  VeterinarianResponse,
+  VisitResponse,
 } from "../src/api/generatedTypes";
 import { type Api, signInToApi } from "./api";
 import { readEnvironment } from "./environment";
@@ -22,6 +28,7 @@ interface Prepared {
   clinic: ClinicResponse;
   /** A Customer Service Staff member of the Clinic. */
   frontDesk: StaffSignInRequest;
+  asFrontDesk: Api;
   /** Creates a Customer with this phone number at the front desk, as a colleague would. */
   createCustomer: (phoneNumber: string) => Promise<CreateCustomerRequest>;
   /** A Veterinarian of the Clinic. */
@@ -30,6 +37,9 @@ interface Prepared {
   serviceCategory: ServiceCategoryResponse;
   /** Services of that category: at one price, by Weight Tier, and one that needs anesthesia. */
   services: { fixed: ServiceResponse; byWeight: ServiceResponse; anesthetized: ServiceResponse };
+  medicine: MedicineResponse;
+  /** Completes a Visit that is charged for the Service at one price and 10 times the Medicine. */
+  completeVisit: () => Promise<VisitResponse>;
 }
 
 const DAYS: OpeningHoursDay["dayOfWeek"][] = [
@@ -65,9 +75,12 @@ export const test = base.extend<object, Prepared>({
       use(await createStaffMember(asAdmin, clinic, "CUSTOMER_SERVICE_STAFF")),
     { scope: "worker" },
   ],
+  asFrontDesk: [
+    async ({ frontDesk }, use) => use(await signInToApi(readEnvironment().apiUrl, frontDesk)),
+    { scope: "worker" },
+  ],
   createCustomer: [
-    async ({ frontDesk }, use) => {
-      const asFrontDesk = await signInToApi(readEnvironment().apiUrl, frontDesk);
+    async ({ asFrontDesk }, use) => {
       await use(async (phoneNumber) => {
         const customer: CreateCustomerRequest = { name: `Hoa ${randomUUID()}`, phoneNumber };
         await asFrontDesk.post("/api/v1/customers", customer);
@@ -120,6 +133,45 @@ export const test = base.extend<object, Prepared>({
           ],
         }),
         anesthetized: await create("Cạo vôi răng", { price: 800_000, requiresAnesthesia: true }),
+      });
+    },
+    { scope: "worker" },
+  ],
+  medicine: [
+    async ({ asAdmin }, use) => {
+      const medicine: CreateMedicineRequest = { name: `Amoxicillin ${randomUUID()}`, price: 5_000 };
+      await use(await asAdmin.post("/api/v1/medicines", medicine));
+    },
+    { scope: "worker" },
+  ],
+  completeVisit: [
+    async ({ asFrontDesk, clinic, veterinarian, services, medicine }, use) => {
+      const asVeterinarian = await signInToApi(readEnvironment().apiUrl, veterinarian);
+      const atClinic = `/api/v1/clinics/${clinic.id}`;
+      await use(async () => {
+        const customer = await asFrontDesk.post<CustomerResponse>("/api/v1/customers", {
+          name: `Hoa ${randomUUID()}`,
+          phoneNumber: randomPhoneNumber(),
+        });
+        const pet = await asFrontDesk.post<PetResponse>(`/api/v1/customers/${customer.id}/pets`, {
+          name: "Mochi",
+          species: "DOG",
+        });
+        const staff = await asFrontDesk.get<VeterinarianResponse[]>(`${atClinic}/veterinarians`);
+        const started = await asFrontDesk.post<VisitResponse>(`${atClinic}/visits`, {
+          petId: pet.id,
+          veterinarianId: staff.find(({ username }) => username === veterinarian.username)?.id,
+          emergency: false,
+        });
+        const visit = `/api/v1/visits/${started.id}`;
+        await asFrontDesk.put(`${visit}/weight`, { weightKg: 4.5, version: started.version });
+        await asFrontDesk.post(`${visit}/services`, { serviceId: services.fixed.id });
+        await asVeterinarian.post(`${visit}/prescription/medicines`, {
+          medicineId: medicine.id,
+          dosage: "2 viên mỗi ngày",
+          quantity: 10,
+        });
+        return asFrontDesk.post<VisitResponse>(`${visit}/complete`, {});
       });
     },
     { scope: "worker" },

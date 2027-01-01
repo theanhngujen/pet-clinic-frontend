@@ -45,7 +45,12 @@ export function VisitPage() {
             const isChangeable = isOwn && visit.state === "OPEN";
             return (
               <>
-                <VisitDetails visit={visit} isChangeable={isChangeable} onOutdated={reload} />
+                <VisitDetails
+                  visit={visit}
+                  isChangeable={isChangeable}
+                  hasInvoice={isOwn && visit.state === "COMPLETED"}
+                  onOutdated={reload}
+                />
                 {isOwn && (
                   <ServicesPerformed
                     visit={visit}

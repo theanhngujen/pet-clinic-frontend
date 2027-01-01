@@ -1,5 +1,5 @@
 import { setupServer } from "msw/node";
-import type { StaffMemberResponse } from "@/api/generatedApi";
+import type { CustomerResponse, StaffMemberResponse } from "@/api/generatedTypes";
 import { FakeApi, foreigner, hoa, withoutName } from "@/mock/fakeApi";
 
 export * from "@/mock/fakeApi";
@@ -26,6 +26,10 @@ class TestApi extends FakeApi {
 
   set signedInAs(person: StaffMemberResponse | undefined) {
     this.data.signedInAs = person;
+  }
+
+  set customers(known: CustomerResponse[]) {
+    this.data.customers = known;
   }
 
   expireAccessTokens(): void {

@@ -4,7 +4,7 @@ import type {
   CreateCustomerRequest,
   CustomerResponse,
   StaffMemberResponse,
-} from "@/api/generatedApi";
+} from "@/api/generatedTypes";
 import { FakeApi, type FakeData, foreigner, hoa, normalize, refuse, withoutName } from "./fakeApi";
 
 const STORAGE_KEY = "pet-health.mock-data";

@@ -1,9 +1,7 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
-import { generatedApi } from "@/api/generatedApi";
-import type { RootState } from "@/store/store";
-import { holdAnswers } from "@/testing/answers";
+import { arrived, holdAnswers } from "@/testing/answers";
 import { admin, api, CORRELATION_ID, foreigner, hoa, lan, refuse } from "@/testing/fakeApi";
 import { openApp } from "@/testing/openApp";
 
@@ -16,9 +14,6 @@ const OPEN_PROFILE = { name: "Mở hồ sơ" };
 const phoneField = () => screen.findByLabelText("Số điện thoại");
 const result = () => screen.findByRole("region", { name: "Kết quả tra cứu" });
 const noResult = () => screen.queryByRole("region", { name: "Kết quả tra cứu" });
-
-const isAnswered = (phoneNumber: string) => (state: RootState) =>
-  generatedApi.endpoints.customerFindByPhoneNumber.select({ phoneNumber })(state).isSuccess;
 
 async function openLookup() {
   const app = openApp("/customers");
@@ -142,7 +137,7 @@ describe("Looking a Customer up", () => {
   });
 
   it("drops the result, and an answer still on its way, when the number is edited", async () => {
-    const { user, phone, store } = await openLookup();
+    const { user, phone } = await openLookup();
     await user.type(phone, `${NEW_NUMBER}{Enter}`);
     expect(await screen.findByRole("button", CREATE)).toBeVisible();
     await user.type(phone, "2");
@@ -166,9 +161,7 @@ describe("Looking a Customer up", () => {
     await user.type(phone, "0987654321{Enter}");
     expect(await screen.findByText("Chưa có tên")).toBeVisible();
     release();
-    await waitFor(() => {
-      expect(isAnswered(hoa.phoneNumber)(store.getState())).toBe(true);
-    });
+    await arrived();
     expect(screen.getByText("Chưa có tên")).toBeVisible();
   });
 

@@ -8,7 +8,7 @@ import type {
   CreateStaffMemberRequest,
   StaffMemberResponse,
   StaffSignInRequest,
-} from "../src/api/generatedApi";
+} from "../src/api/generatedTypes";
 import { readEnvironment } from "./environment";
 
 /** Sends a request to the API as one person. */

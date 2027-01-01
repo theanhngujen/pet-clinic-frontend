@@ -6,4 +6,4 @@ contracts
 docs
 GLOSSARY.md
 # Generated from the contract.
-src/api/generatedApi.ts
+src/api/generatedTypes.ts

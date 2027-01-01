@@ -4,7 +4,7 @@ import type {
   CreateCustomerRequest,
   CustomerResponse,
   StaffMemberResponse,
-} from "@/api/generatedApi";
+} from "@/api/generatedTypes";
 
 export const PASSWORD = "mat-khau-thu";
 export const CORRELATION_ID = "61089ce7-8182-469f-b797-22c34365eb3d";

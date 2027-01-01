@@ -3,7 +3,7 @@ import type {
   CreateCustomerRequest,
   CustomerResponse,
   StaffMemberResponse,
-} from "../src/api/generatedApi";
+} from "../src/api/generatedTypes";
 
 const clinic = { id: "c1", name: "Pet Health Quận 1" };
 

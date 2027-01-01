@@ -1,6 +1,7 @@
 import { nanoid } from "@reduxjs/toolkit";
 import { apiErrorOf } from "@/api/apiError";
-import { type CustomerResponse, generatedApi } from "@/api/generatedApi";
+import { createCustomer, findCustomer } from "@/api/customers";
+import type { CustomerResponse } from "@/api/generatedTypes";
 import {
   type LookupAnswer,
   recheckAnswered,
@@ -29,7 +30,7 @@ export function search(): AppThunk<Promise<void>> {
 
 /** Creates the Customer of the draft and returns them, or finds out whether they exist when the API did not. */
 export function save(): AppThunk<Promise<CustomerResponse | undefined>> {
-  return async (dispatch, getState) => {
+  return async (dispatch, getState, { http }) => {
     const { draft } = getState().customerLookup;
     if (draft?.step.kind !== "ready") {
       return undefined;
@@ -37,21 +38,17 @@ export function save(): AppThunk<Promise<CustomerResponse | undefined>> {
     const request = nanoid();
     dispatch(saveSent({ request }));
     const { name, phoneNumber } = draft;
-    const { data: customer, error } = await dispatch(
-      generatedApi.endpoints.customerCreate.initiate(
-        { createCustomerRequest: { name, phoneNumber } },
-        { track: false },
-      ),
-    );
-    if (customer) {
+    try {
+      const customer = await createCustomer(http, { name, phoneNumber });
       dispatch(saved({ request, customer }));
       return customer;
-    }
-    const refusal = apiErrorOf(error);
-    if (refusal.code === "duplicate-phone") {
-      await dispatch(recheck("duplicate"));
-    } else {
-      dispatch(saveFailed({ request, error: refusal }));
+    } catch (failure) {
+      const error = apiErrorOf(failure);
+      if (error.code === "duplicate-phone") {
+        await dispatch(recheck("duplicate"));
+      } else {
+        dispatch(saveFailed({ request, error }));
+      }
     }
     return undefined;
   };
@@ -70,18 +67,12 @@ export function recheck(after: RecheckReason): AppThunk<Promise<void>> {
   };
 }
 
-/** The Customer with this number. The API reads any common way to write one. */
 function lookUp(phoneNumber: string): AppThunk<Promise<LookupAnswer>> {
-  return async (dispatch) => {
-    const result = await dispatch(
-      generatedApi.endpoints.customerFindByPhoneNumber.initiate(
-        { phoneNumber },
-        { forceRefetch: true, subscribe: false },
-      ),
-    );
-    // After a failure the result still has the data of an earlier lookup, so the data alone proves nothing.
-    return result.isSuccess
-      ? { customer: result.data[0] ?? null }
-      : { error: apiErrorOf(result.error ?? {}) };
+  return async (_dispatch, _getState, { http }) => {
+    try {
+      return { customer: await findCustomer(http, phoneNumber) };
+    } catch (failure) {
+      return { error: apiErrorOf(failure) };
+    }
   };
 }

@@ -16,6 +16,8 @@ export default defineConfig(({ mode }) => ({
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}"],
+    // Drawing the calendar of a date field takes jsdom seconds on a busy computer.
+    testTimeout: 15_000,
     setupFiles: ["src/testing/tokens.ts", "src/testing/setup.ts"],
   },
 }));

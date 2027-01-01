@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { http } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
@@ -15,8 +15,9 @@ import {
 import { openApp } from "@/testing/openApp";
 
 /** Looks on the page only, because the calendar of the date field is a table too. */
-const rowsOf = async () =>
-  within(await within(await screen.findByRole("main")).findByRole("table")).getAllByRole("row");
+const rowsOf = () =>
+  // The waiting page has a main part too, which the page replaces.
+  waitFor(() => within(within(screen.getByRole("main")).getByRole("table")).getAllByRole("row"));
 
 beforeEach(() => {
   api.signedInAs = lan;

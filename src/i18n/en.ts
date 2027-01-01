@@ -381,7 +381,8 @@ export const en: Translation = {
     total: "Total",
     payment: "Payment",
     nothingToTransfer: "The total is ₫0, which no bank transfers. Take it in cash to finish.",
-    transferInProgress: "The bank is processing the transfer. Wait for it before taking cash.",
+    transferInProgress:
+      "The bank is processing the transfer. Wait for it before taking cash or editing the Invoice.",
   },
   invoiceEdit: {
     action: "Edit the Invoice",
@@ -402,6 +403,13 @@ export const en: Translation = {
     received: "{{amount}} received",
     warning:
       "Confirm only after you have the full amount. A paid Invoice can no longer be changed.",
+    paidByTransfer:
+      "This Invoice was paid by bank transfer, so the cash is not recorded. If you took cash, give it back to the Customer.",
+  },
+  transferCheck: {
+    checking: "Checking whether the Customer is paying by transfer…",
+    unknown:
+      "Could not check whether the Customer is paying by transfer. Ask them before you go on.",
   },
   transfer: {
     action: "Bank transfer",

@@ -3,9 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { InvoiceResponse } from "@/api/generatedTypes";
 import { Panel } from "@/components/Panel";
-import { loadedFor } from "@/store/loadable";
-import { useAppSelector } from "@/store/store";
-import { useInvoicePolling } from "../useInvoicePolling";
+import { useIsTransferring, useTransferPolling } from "../useTransfer";
 import { CashDialog } from "./CashDialog";
 import { RefundDialog } from "./RefundDialog";
 import { TransferDialog } from "./TransferDialog";
@@ -19,14 +17,11 @@ interface Props {
 export function Settlement({ invoice, onOutdated }: Props) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<"cash" | "transfer" | "refund">();
-  const { id, visitId, state, total, version } = invoice;
+  const { state, total } = invoice;
   // The money is on its way then, so the Customer would pay twice with cash.
-  const isTransferring = useAppSelector(({ invoices }) => {
-    const link = loadedFor(invoices.paymentLink, { id, version });
-    return link.status === "failed" && link.error.code === "bank-transfer-in-progress";
-  });
-  const isUnreachable = useInvoicePolling(
-    visitId,
+  const isTransferring = useIsTransferring(invoice);
+  const isUnreachable = useTransferPolling(
+    invoice,
     state === "UNPAID" && (open === "transfer" || isTransferring),
   );
   const close = () => {

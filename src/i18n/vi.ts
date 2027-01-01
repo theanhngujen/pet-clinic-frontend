@@ -380,7 +380,8 @@ export const vi = {
     payment: "Thanh toán",
     nothingToTransfer:
       "Tổng hóa đơn là 0 ₫, nên không thể chuyển khoản. Chọn thu tiền mặt để hoàn tất.",
-    transferInProgress: "Ngân hàng đang xử lý khoản chuyển. Chờ kết quả trước khi thu tiền mặt.",
+    transferInProgress:
+      "Ngân hàng đang xử lý khoản chuyển. Chờ kết quả trước khi thu tiền mặt hoặc sửa hóa đơn.",
   },
   invoiceEdit: {
     action: "Sửa hóa đơn",
@@ -400,6 +401,13 @@ export const vi = {
     amount: "Số tiền cần thu",
     received: "Đã nhận {{amount}}",
     warning: "Chỉ xác nhận sau khi đã nhận đủ tiền. Hóa đơn không sửa được nữa sau khi thanh toán.",
+    paidByTransfer:
+      "Hóa đơn này đã được thanh toán bằng chuyển khoản, nên tiền mặt không được ghi nhận. Nếu bạn đã nhận tiền mặt, hãy trả lại cho khách.",
+  },
+  transferCheck: {
+    checking: "Đang kiểm tra khoản chuyển khoản của khách…",
+    unknown:
+      "Chưa kiểm tra được khách có đang chuyển khoản hay không. Hỏi khách trước khi tiếp tục.",
   },
   transfer: {
     action: "Chuyển khoản",

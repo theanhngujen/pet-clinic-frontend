@@ -1,11 +1,14 @@
 import { Checkbox, Form, Input } from "antd";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { InvoiceLineResponse, InvoiceResponse } from "@/api/generatedTypes";
 import { ChangeDialog } from "@/components/ChangeDialog";
 import { useLanguage } from "@/hooks/useLanguage";
 import { saveInvoice } from "@/store/invoicesSlice";
 import { displayVnd, readVnd } from "@/utils/numbers";
+import { isBlocking, useTransferCheck } from "../useTransfer";
 import { Totals } from "./Totals";
+import { TransferNotice } from "./TransferNotice";
 
 interface Props {
   invoice: InvoiceResponse;
@@ -24,9 +27,12 @@ interface Values {
 const MAX_QUANTITY = 10_000;
 
 /** Leaves lines out or brings them back, changes how much of a Medicine is charged, and gives a Manual Discount. */
-export function EditDialog({ invoice, ...outcome }: Props) {
+export function EditDialog({ invoice, onOutdated, onDone, onClose }: Props) {
   const { t } = useTranslation();
-  const { id, lines, manualDiscount, version } = invoice;
+  // The page may read the Invoice again meanwhile. With the version of then, an edit would undo one by a colleague.
+  const [{ id, lines, manualDiscount, version }] = useState(invoice);
+  // An edit cancels the Payment Link, and a transfer that is on its way would no longer pay the Invoice.
+  const transfer = useTransferCheck(invoice);
   return (
     <ChangeDialog
       title={t("invoiceEdit.action")}
@@ -56,7 +62,15 @@ export function EditDialog({ invoice, ...outcome }: Props) {
         version,
       })}
       fieldOf={{ "discount-exceeds-subtotal": "discount" }}
-      {...outcome}
+      isBlocked={isBlocking(transfer)}
+      onOutdated={onOutdated}
+      onDone={onDone}
+      onClose={() => {
+        if (transfer.status === "blocked" && transfer.isOutdated) {
+          onOutdated();
+        }
+        onClose();
+      }}
     >
       <p className="mb-4 text-muted">{t("invoiceEdit.hint")}</p>
       {lines.map((line) => (
@@ -100,6 +114,7 @@ export function EditDialog({ invoice, ...outcome }: Props) {
         <Input.TextArea maxLength={500} autoSize={{ minRows: 2, maxRows: 5 }} />
       </Form.Item>
       <TotalsSoFar lines={lines} />
+      <TransferNotice check={transfer} />
     </ChangeDialog>
   );
 }

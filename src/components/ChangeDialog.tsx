@@ -29,6 +29,8 @@ interface Props<Values extends object, Arg, Result> {
    * result, or null when it did not.
    */
   check?: StartRequest<Result | null, Arg>;
+  /** Whether the change must not be sent now. The fields say why. */
+  isBlocked?: boolean;
   /** The refusals after which the value of their field can no longer be chosen, so it is emptied. */
   emptiesField?: RefusalCode[];
   /** Called after a refusal, for fields that must offer other values then. */
@@ -59,6 +61,7 @@ export function ChangeDialog<Values extends object, Arg, Result>({
   fieldOf = {},
   isRepeatable = false,
   check,
+  isBlocked = false,
   emptiesField = [],
   onRefused,
   onOutdated,
@@ -88,6 +91,10 @@ export function ChangeDialog<Values extends object, Arg, Result>({
   };
 
   async function submit(values: Values) {
+    // A form can be submitted without its button, such as with Enter in its only text field.
+    if (isBlocked || mustCheck || mustReload) {
+      return;
+    }
     const request = toRequest(values);
     setNotApplied(false);
     const answer = await send(request);
@@ -182,7 +189,13 @@ export function ChangeDialog<Values extends object, Arg, Result>({
                   {t("change.check")}
                 </Button>
               ) : (
-                <Button type="primary" htmlType="submit" danger={isDangerous} loading={isPending}>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  danger={isDangerous}
+                  disabled={isBlocked}
+                  loading={isPending}
+                >
                   {submitLabel}
                 </Button>
               )}

@@ -10,6 +10,9 @@ const STORAGE_KEY = "pet-health.mock-data";
 const ANSWER_AFTER_MS = 500;
 /** Long enough to see the QR code of a transfer before the bank confirms it. */
 const TRANSFERRED_AFTER_MS = 8_000;
+/** The app waits for a transfer when it read the Invoice so many times in a row, each so soon after the last. */
+const READS_OF_WAITING = 3;
+const READ_AGAIN_WITHIN_MS = 6_000;
 
 /** Phone numbers that lead to the states a working API hardly ever shows. The README lists them. */
 const LOOKUP_FAILS = "+84900000001";
@@ -36,27 +39,33 @@ export async function startMockApi(): Promise<void> {
     localStorage.removeItem(STORAGE_KEY);
   }
   const api = new FakeApi(browserStorage);
+  let reads = { visitId: "", times: 0, lastAt: 0 };
   const worker = setupWorker(
     // Answers nothing itself, so the next handler that matches does.
     http.all("*/api/*", () => delay(ANSWER_AFTER_MS)),
     ...troubles(api),
-    http.get("*/api/v1/visits/:id/invoice", () => {
-      confirmTransfers(api);
+    http.get("*/api/v1/visits/:id/invoice", ({ params }) => {
+      const visitId = String(params.id);
+      const isAgain = reads.visitId === visitId && Date.now() - reads.lastAt < READ_AGAIN_WITHIN_MS;
+      reads = { visitId, times: isAgain ? reads.times + 1 : 1, lastAt: Date.now() };
+      // Cash and an edit ask for a Payment Link too, which nobody pays.
+      if (reads.times >= READS_OF_WAITING) {
+        confirmTransfer(api, visitId);
+      }
     }),
     ...api.handlers,
   );
   await worker.start({ quiet: true });
 }
 
-/** Stands in for the Customers, who pay every Payment Link after a while. */
-function confirmTransfers(api: FakeApi): void {
+/** Stands in for the Customer, who pays the Payment Link after a while. */
+function confirmTransfer(api: FakeApi, visitId: string): void {
   const before = new Date(Date.now() - TRANSFERRED_AFTER_MS).toISOString();
   api.change((db) => {
-    for (const invoice of db.invoices) {
-      const requestedAt = db.paymentLinks[invoice.id];
-      if (requestedAt && requestedAt < before) {
-        pay(db, invoice, "BANK_TRANSFER");
-      }
+    const invoice = db.invoices.find((one) => one.visitId === visitId);
+    const requestedAt = invoice && db.paymentLinks[invoice.id];
+    if (requestedAt && requestedAt < before) {
+      pay(db, invoice, "BANK_TRANSFER");
     }
   });
 }

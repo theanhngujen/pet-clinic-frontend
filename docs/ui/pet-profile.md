@@ -47,7 +47,7 @@ The dialogs follow the states in [Keep the profile of a Customer](customer-profi
 | Uploading a photo | A JPEG, PNG or WebP of at most 10 MB. Anything else is refused before the upload. After a failure the upload can be repeated, and the Pet keeps its earlier photo. |
 | Marking as deceased or no longer owned | The dialog names the Pet and says that this cannot be undone. |
 | No longer active | The page says why. The details and the photo can still be corrected. The Microchip cannot be changed, and the Pet leaves the list of the Customer. |
-| Search by Microchip | Several Pets can have the number when all but one are no longer active. Each of those is marked. The search and its result stay while the employee opens a profile and comes back. |
+| Search by Microchip | Several Pets can have the number when all but one are no longer active. Each of those is marked. The search and its result stay while the employee opens a profile and comes back, and show what was changed there. |
 
 ## API integration
 

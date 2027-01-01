@@ -78,11 +78,13 @@ The dialogs follow the states in [Keep the profile of a Customer](customer-profi
 | Not issued yet | The API issues the Invoice shortly after the Visit was completed. The page asks again every second, up to 10 times, and then offers **Thử lại**. |
 | Line left out | It stays on the Invoice, marked as not charged, until an edit brings it back. The quantity of a Medicine must be entered again then, since the API does not keep it. |
 | Total of 0 | Only cash is possible, which settles the Invoice. The page says so. |
-| Uncertain payment or Refund | Neither may be recorded twice, so the dialog offers **Kiểm tra lại**, which reads the Invoice again. |
-| QR code on screen | The Invoice is read every 3 seconds. Only its state shows that the money arrived. A new version of the Invoice gets another QR code. |
-| PayOS unavailable | The dialog explains it and offers **Thử lại**. Cash stays possible. |
-| Transfer in progress | Cash is not offered, because the Customer would pay twice. The Invoice is read on until the transfer arrives. **Chuyển khoản** asks PayOS again. |
-| Other amount transferred | The Invoice stays Unpaid. The dialog says to return the money and take cash. |
+| Uncertain payment or Refund | Neither may be recorded twice, so the dialog offers **Kiểm tra lại**, which reads the Invoice again. If a transfer paid it meanwhile, the dialog says that the cash is not recorded and has to be returned. |
+| QR code on screen | The Invoice is read every 3 seconds. Only its state shows that the money arrived. A new version of the Invoice gets another QR code. PayOS is asked for the Payment Link every 15 seconds, so that one it closed is replaced. |
+| PayOS unavailable | The dialog explains it and offers **Thử lại**. A QR code that is on screen stays. Cash stays possible. |
+| Before cash or an edit | A transfer may have begun on another computer or in the app of the Customer, so the dialog asks PayOS before it can be confirmed. If PayOS does not answer, the dialog says to ask the Customer and can be confirmed. |
+| Transfer in progress | Cash is not offered, because the Customer would pay twice, and neither is an edit, which would make the transfer void. The Invoice is read on until the transfer arrives, and PayOS is asked on in case it comes to nothing. |
+| Other amount transferred | The Invoice stays Unpaid. The dialogs for the transfer and for cash say to return the money and take cash. |
+| Changed during an edit | The edit carries the version that the dialog was opened with, so it never undoes one by a colleague that the page read meanwhile. |
 | Refund | The dialog says that it covers the full amount, that the Visit gets no other Invoice and that it cannot be undone. |
 | Unpaid Invoices of the Clinic | The API has no list of them yet ([backend issue](https://github.com/theanhngujen/pet-clinic-backend/issues/107)), so they open from their Visit. |
 
@@ -95,7 +97,7 @@ The page after the checkout page is public. It neither reads nor repeats what Pa
 | One Invoice | `GET /api/v1/visits/{id}/invoice`. |
 | Edit | `PUT /api/v1/invoices/{id}` with every line that is charged, the Manual Discount and `version`. It cancels the open Payment Link. |
 | Cash | `POST /api/v1/invoices/{id}/cash-payments` with the total that the employee confirmed. |
-| Bank transfer | `POST /api/v1/invoices/{id}/payment-links`. It answers with the open Payment Link when there is one. |
+| Bank transfer | `POST /api/v1/invoices/{id}/payment-links`. It answers with the open Payment Link when there is one, and creates one otherwise. Only this request tells of a transfer in progress, so cash and an edit send it too. |
 | Refund | `POST /api/v1/invoices/{id}/refunds` with `reason` and `method`. |
 | Day | `GET /api/v1/clinics/{id}/invoices?date=`. The app adds up the Revenue, since the report of the API is for Admins. |
 

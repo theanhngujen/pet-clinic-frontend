@@ -314,4 +314,34 @@ describe("The Microchip of a Pet", () => {
     await user.type(again.getByLabelText("Số microchip"), "{Backspace}2{Enter}");
     expect(await again.findByText("Chưa tìm thấy thú cưng với số microchip này.")).toBeVisible();
   });
+
+  it("is found with what was changed since the search", async () => {
+    const { user, goBack } = openApp("/customers");
+    const search = await panel("Tìm theo microchip");
+    await user.type(search.getByLabelText("Số microchip"), "900000000000001{Enter}");
+    await user.click(await search.findByRole("link", { name: "Mochi" }));
+    await user.click(await screen.findByRole("button", button("Ghi nhận đã mất")));
+    await user.click(inDialog().getByRole("button", button("Ghi nhận đã mất")));
+    await dialogClosed();
+    await goBack();
+
+    const again = await panel("Tìm theo microchip");
+    expect(again.getByRole("row", { name: /^Mochi Đã mất/ })).toBeVisible();
+  });
+
+  it("is no longer found by a number that was corrected since the search", async () => {
+    const { user, goBack } = openApp("/customers");
+    const search = await panel("Tìm theo microchip");
+    await user.type(search.getByLabelText("Số microchip"), "900000000000001{Enter}");
+    await user.click(await search.findByRole("link", { name: "Mochi" }));
+    await user.click(await screen.findByRole("button", button("Sửa số microchip")));
+    await user.type(inDialog().getByLabelText("Số đúng"), NUMBER);
+    await user.type(inDialog().getByLabelText("Lý do sửa"), "Đọc nhầm");
+    await user.click(inDialog().getByRole("button", button("Lưu")));
+    await dialogClosed();
+    await goBack();
+
+    const again = await panel("Tìm theo microchip");
+    expect(again.getByText("Chưa tìm thấy thú cưng với số microchip này.")).toBeVisible();
+  });
 });

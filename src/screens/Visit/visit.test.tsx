@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
@@ -15,6 +15,7 @@ import {
   veterinarian,
   visit,
 } from "@/testing/fakeApi";
+import { arrived } from "@/testing/answers";
 import { openApp } from "@/testing/openApp";
 
 const PAGE = `/pets/${mochi.id}/visits/v1`;
@@ -337,5 +338,19 @@ describe("Starting a Visit without an Appointment", () => {
       expect(address()).toBe(`/pets/${mochi.id}/visits/v9`);
     });
     expect(api.countOf("POST /api/v1/clinics/c1/visits")).toBe(1);
+  });
+
+  it("is not sent again before it was looked for, whatever submits the form", async () => {
+    const { user } = openApp(`/pets/${mochi.id}`);
+    await start(user);
+    api.server.use(http.post("*/api/v1/clinics/:id/visits", () => HttpResponse.error()));
+    await user.click(inDialog().getByRole("button", { name: "Bắt đầu" }));
+    await inDialog().findByRole("button", { name: "Kiểm tra lại" });
+    // The form has no button to send it now, and a single text field, with which a browser may still submit it.
+    fireEvent.submit(inDialog().getByRole("checkbox").closest("form") as HTMLFormElement);
+    await arrived();
+
+    expect(api.countOf("POST /api/v1/clinics/c1/visits")).toBe(1);
+    expect(inDialog().getByRole("button", { name: "Kiểm tra lại" })).toBeVisible();
   });
 });

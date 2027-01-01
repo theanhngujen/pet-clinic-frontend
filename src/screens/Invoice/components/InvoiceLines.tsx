@@ -5,6 +5,7 @@ import type { InvoiceResponse } from "@/api/generatedTypes";
 import { Panel } from "@/components/Panel";
 import { useLanguage } from "@/hooks/useLanguage";
 import { displayVnd } from "@/utils/numbers";
+import { useIsTransferring } from "../useTransfer";
 import { EditDialog } from "./EditDialog";
 import { Totals } from "./Totals";
 
@@ -18,6 +19,7 @@ export function InvoiceLines({ invoice, onOutdated }: Props) {
   const { t } = useTranslation();
   const language = useLanguage();
   const [isEditing, setEditing] = useState(false);
+  const isTransferring = useIsTransferring(invoice);
   const close = () => {
     setEditing(false);
   };
@@ -29,6 +31,7 @@ export function InvoiceLines({ invoice, onOutdated }: Props) {
         invoice.state === "UNPAID" &&
         lines.length > 0 && (
           <Button
+            disabled={isTransferring}
             onClick={() => {
               setEditing(true);
             }}

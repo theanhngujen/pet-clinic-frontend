@@ -49,7 +49,10 @@ export async function payInCash(
   return (await http.post<InvoiceResponse>(`${pathOf(id)}/cash-payments`, { amount })).data;
 }
 
-/** Looks whether the Invoice is paid after the answer to a payment got lost. */
+/**
+ * Looks whether the Invoice is paid after the answer to a payment got lost. Its Payment Method tells whether that was
+ * with the cash, since a transfer may have arrived meanwhile.
+ */
 export async function findPayment(
   http: AxiosInstance,
   { visitId }: CashPayment,

@@ -1,7 +1,8 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { pay } from "@/mock/invoiceHandlers";
+import { refreshInvoice } from "@/store/invoicesSlice";
 import {
   admin,
   api,
@@ -18,6 +19,7 @@ import { openApp } from "@/testing/openApp";
 const PAGE = `/pets/${mochi.id}/visits/v1/invoice`;
 const INVOICE = "*/api/v1/visits/v1/invoice";
 const READS = "GET /api/v1/visits/v1/invoice";
+const CASH_PAYMENTS = "POST /api/v1/invoices/i1/cash-payments";
 const inDialog = () => within(screen.getByRole("dialog"));
 type User = ReturnType<typeof openApp>["user"];
 
@@ -35,8 +37,17 @@ function current() {
 
 const openDialog = async (user: User, name: string) =>
   user.click(await screen.findByRole("button", { name }));
-const press = (user: User, name: string | RegExp) =>
-  user.click(inDialog().getByRole("button", { name }));
+/** Waits for the button, since some changes wait for what PayOS knows of a transfer. */
+async function press(user: User, name: string | RegExp) {
+  await waitFor(() => {
+    expect(inDialog().getByRole("button", { name })).toBeEnabled();
+  });
+  await user.click(inDialog().getByRole("button", { name }));
+}
+
+const answerPaymentLink = (status: number, code: string) => {
+  api.server.use(http.post("*/payment-links", () => refuse(status, code)));
+};
 
 async function dialogIsGone() {
   await waitFor(() => {
@@ -203,6 +214,31 @@ describe("Editing an Invoice", () => {
 
     expect(await screen.findByText(/^99\.000/)).toBeVisible();
   });
+
+  it("does not undo what a colleague changed when the page read it meanwhile", async () => {
+    const { user, store } = openApp(PAGE);
+    await openDialog(user, "Sửa hóa đơn");
+    const manualDiscount = { amount: 30_000, reason: "Chờ lâu" };
+    Object.assign(current(), { manualDiscount, total: 220_000, version: 1 });
+    await act(() => store.dispatch(refreshInvoice("v1")));
+    await press(user, "Lưu");
+
+    expect(await inDialog().findByText(/^Dữ liệu đã thay đổi từ khi bạn mở/)).toBeVisible();
+    expect(current()).toMatchObject({ manualDiscount, version: 1 });
+  });
+
+  it("waits while the bank is processing a transfer, which an edit would make void", async () => {
+    answerPaymentLink(409, "bank-transfer-in-progress");
+    const { user } = openApp(PAGE);
+    await openDialog(user, "Sửa hóa đơn");
+    expect(await inDialog().findByText(/^Ngân hàng đang xử lý khoản chuyển/)).toBeVisible();
+    expect(inDialog().getByRole("button", { name: "Lưu" })).toBeDisabled();
+    await press(user, "Hủy");
+
+    await dialogIsGone();
+    expect(screen.getByRole("button", { name: "Sửa hóa đơn" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Thu tiền mặt" })).toBeDisabled();
+  });
 });
 
 describe("A cash payment", () => {
@@ -231,7 +267,84 @@ describe("A cash payment", () => {
 
     await dialogIsGone();
     expect(await screen.findByText("Đã thanh toán")).toBeVisible();
-    expect(api.countOf("POST /api/v1/invoices/i1/cash-payments")).toBe(1);
+    expect(api.countOf(CASH_PAYMENTS)).toBe(1);
+  });
+
+  it("is not taken for recorded when the Customer paid by transfer meanwhile", async () => {
+    const { user } = openApp(PAGE);
+    await openDialog(user, "Thu tiền mặt");
+    api.server.use(
+      http.post("*/api/v1/invoices/i1/cash-payments", () => {
+        pay(api.db, current(), "BANK_TRANSFER");
+        return HttpResponse.error();
+      }),
+    );
+    await press(user, /Đã nhận/);
+    await user.click(await inDialog().findByRole("button", { name: "Kiểm tra lại" }));
+
+    expect(await inDialog().findByText(/^Hóa đơn này đã được thanh toán bằng/)).toBeVisible();
+    await press(user, "Đóng");
+    await dialogIsGone();
+    expect(screen.getByText("Đã thanh toán")).toBeVisible();
+  });
+
+  it("is not possible while the bank is processing a transfer that began elsewhere", async () => {
+    answerPaymentLink(409, "bank-transfer-in-progress");
+    const { user } = openApp(PAGE);
+    await openDialog(user, "Thu tiền mặt");
+    expect(await inDialog().findByText(/^Ngân hàng đang xử lý khoản chuyển/)).toBeVisible();
+    expect(inDialog().getByRole("button", { name: /Đã nhận/ })).toBeDisabled();
+    await press(user, "Hủy");
+
+    await dialogIsGone();
+    expect(screen.getByRole("button", { name: "Thu tiền mặt" })).toBeDisabled();
+    expect(api.countOf(CASH_PAYMENTS)).toBe(0);
+  });
+
+  it("is possible again once the transfer came to nothing", async () => {
+    controlTime();
+    api.server.use(
+      http.post("*/payment-links", () => refuse(409, "bank-transfer-in-progress"), { once: true }),
+    );
+    const { user } = openApp(PAGE);
+    await openDialog(user, "Thu tiền mặt");
+    await inDialog().findByText(/^Ngân hàng đang xử lý khoản chuyển/);
+    await press(user, "Hủy");
+    expect(screen.getByRole("button", { name: "Thu tiền mặt" })).toBeDisabled();
+    await vi.advanceTimersByTimeAsync(15_100);
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Thu tiền mặt" })).toBeEnabled();
+    });
+  });
+
+  it("leads to the current Invoice when a transfer has just paid it", async () => {
+    api.server.use(
+      http.post("*/payment-links", () => {
+        pay(api.db, current(), "BANK_TRANSFER");
+        return refuse(409, "invoice-already-paid");
+      }),
+    );
+    const { user } = openApp(PAGE);
+    await openDialog(user, "Thu tiền mặt");
+    expect(await inDialog().findByText(/^Hóa đơn này đã được thanh toán\./)).toBeVisible();
+    expect(inDialog().getByRole("button", { name: /Đã nhận/ })).toBeDisabled();
+    await press(user, "Hủy");
+
+    expect(await screen.findByText("Đã thanh toán")).toBeVisible();
+  });
+
+  it.each([
+    [503, "payos-unavailable", /^Chưa kiểm tra được/],
+    [409, "bank-transfer-amount-differs", /^Khách đã chuyển một số tiền khác/],
+  ])("is possible with a warning after %i %s", async (status, code, warning) => {
+    answerPaymentLink(status, code);
+    const { user } = openApp(PAGE);
+    await openDialog(user, "Thu tiền mặt");
+    expect(await inDialog().findByText(warning)).toBeVisible();
+    await press(user, /Đã nhận/);
+
+    expect(await screen.findByText("Đã thanh toán")).toBeVisible();
   });
 
   it("can be tried again once the Invoice turns out to be Unpaid", async () => {
@@ -296,6 +409,48 @@ describe("A bank transfer", () => {
 
     expect(await inDialog().findByText(/^99\.000/)).toBeVisible();
     expect(api.countOf("POST /api/v1/invoices/i1/payment-links")).toBe(2);
+  });
+
+  it("gets another QR code after PayOS closed the Payment Link", async () => {
+    controlTime();
+    const { user } = openApp(PAGE);
+    await openDialog(user, "Chuyển khoản");
+    await screen.findByRole("img", { name: "Mã QR chuyển khoản" });
+    api.server.use(
+      http.post("*/payment-links", () =>
+        HttpResponse.json({
+          amount: 250_000,
+          qrCode: "next",
+          checkoutUrl: "https://pay.test/next",
+        }),
+      ),
+    );
+    await vi.advanceTimersByTimeAsync(15_100);
+
+    await waitFor(() => {
+      expect(inDialog().getByRole("link", { name: "Mở trang thanh toán" })).toHaveAttribute(
+        "href",
+        "https://pay.test/next",
+      );
+    });
+  });
+
+  it("says when another amount arrived, and keeps the QR code when PayOS fails for a moment", async () => {
+    controlTime();
+    const { user } = openApp(PAGE);
+    await openDialog(user, "Chuyển khoản");
+    await screen.findByRole("img", { name: "Mã QR chuyển khoản" });
+    answerPaymentLink(503, "payos-unavailable");
+    await vi.advanceTimersByTimeAsync(15_100);
+    await waitFor(() => {
+      expect(api.countOf("POST /api/v1/invoices/i1/payment-links")).toBe(2);
+    });
+    await vi.advanceTimersByTimeAsync(50);
+    expect(screen.getByRole("img", { name: "Mã QR chuyển khoản" })).toBeVisible();
+    answerPaymentLink(409, "bank-transfer-amount-differs");
+    await vi.advanceTimersByTimeAsync(15_100);
+
+    expect(await inDialog().findByText(/^Khách đã chuyển một số tiền khác/)).toBeVisible();
   });
 
   it("goes on asking while the API cannot be reached", async () => {
